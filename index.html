@@ -1,1110 +1,1310 @@
 <!DOCTYPE html>
 <html>
 <head>
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{
---bg:#0f0f13;--bg2:#1a1a24;--bg3:#22222f;--bg4:#2a2a3a;
---card:#1e1e2e;--card2:#252538;
---text:#f0f0ff;--text2:#a0a0c0;--text3:#6060a0;
+--bg:#0f0f13;--bg2:#1a1a24;--bg3:#22222f;--bg4:#2c2c3e;
+--card:#1e1e2e;--text:#f0f0ff;--text2:#a0a0c0;--text3:#6060a0;
 --green:#22d87a;--green2:#0f7a40;--green3:#0d3320;
 --red:#ff5566;--red2:#8a1a22;--red3:#3a0a0f;
 --blue:#5b8df5;--blue2:#1a3a8a;--blue3:#0a1840;
---purple:#8b5cf6;--amber:#f59e0b;
---border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.12);
---radius:14px;--pad:16px;
+--purple:#8b5cf6;--amber:#f59e0b;--teal:#14b8a6;
+--border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);
+--r:14px;--p:15px;
 }
 .light{
---bg:#f4f4f8;--bg2:#eaeaf0;--bg3:#e0e0ea;--bg4:#d8d8e8;
---card:#ffffff;--card2:#f8f8fc;
---text:#1a1a2e;--text2:#4a4a6a;--text3:#8a8aaa;
---green:#16a05a;--green2:#a8f0cc;--green3:#d0fae8;
+--bg:#f0f0f6;--bg2:#e8e8f0;--bg3:#dcdce8;--bg4:#d0d0e0;
+--card:#ffffff;--text:#1a1a2e;--text2:#4a4a6a;--text3:#8a8aaa;
+--green:#0d9e50;--green2:#a8f0cc;--green3:#d8fae8;
 --red:#dc2626;--red2:#fca5a5;--red3:#fee2e2;
 --blue:#2563eb;--blue2:#bfdbfe;--blue3:#dbeafe;
---border:rgba(0,0,0,0.08);--border2:rgba(0,0,0,0.15);
+--border:rgba(0,0,0,0.07);--border2:rgba(0,0,0,0.13);
 }
-body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;min-height:100vh;overflow-x:hidden}
-.app{max-width:420px;margin:0 auto;min-height:100vh;position:relative;padding-bottom:70px}
-.screen{display:none;animation:fadeIn .2s ease}
-.screen.active{display:block}
-@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;min-height:100vh;overflow-x:hidden;font-size:14px}
+.app{max-width:420px;margin:0 auto;min-height:100vh;padding-bottom:68px}
+.scr{display:none;animation:fi .18s ease}
+.scr.act{display:block}
+@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 
-.header{padding:20px var(--pad) 12px;position:sticky;top:0;z-index:10;background:var(--bg)}
-.header h1{font-size:22px;font-weight:700;background:linear-gradient(135deg,var(--blue),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
-.header-row{display:flex;align-items:center;justify-content:space-between}
-.theme-btn{background:var(--bg3);border:1px solid var(--border2);color:var(--text2);padding:6px 12px;border-radius:20px;cursor:pointer;font-size:13px}
+/* Header */
+.hdr{padding:16px var(--p) 10px;position:sticky;top:0;z-index:50;background:var(--bg)}
+.hdr h1{font-size:20px;font-weight:800;background:linear-gradient(135deg,var(--blue),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.hbtn{background:var(--bg3);border:1px solid var(--border2);color:var(--text2);padding:5px 11px;border-radius:18px;cursor:pointer;font-size:12px;white-space:nowrap}
+.hbtn:active{transform:scale(.96)}
 
-.balance-card{margin:0 var(--pad) 16px;background:linear-gradient(135deg,#1e1e4e,#2a1a4e,#1a2a5e);border-radius:20px;padding:24px;position:relative;overflow:hidden}
-.light .balance-card{background:linear-gradient(135deg,#4338ca,#6d28d9,#1d4ed8)}
-.balance-card::before{content:'';position:absolute;top:-40px;right:-40px;width:120px;height:120px;background:rgba(255,255,255,0.05);border-radius:50%}
-.balance-card::after{content:'';position:absolute;bottom:-30px;left:-20px;width:80px;height:80px;background:rgba(255,255,255,0.03);border-radius:50%}
-.bal-label{font-size:12px;color:rgba(255,255,255,0.6);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px}
-.bal-amount{font-size:36px;font-weight:800;color:#fff;letter-spacing:-1px}
-.bal-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
-.bal-stat{background:rgba(255,255,255,0.08);border-radius:10px;padding:10px 12px}
-.bal-stat-label{font-size:10px;color:rgba(255,255,255,0.5);margin-bottom:3px}
-.bal-stat-val{font-size:16px;font-weight:700;color:#fff}
-.bal-stat-val.green{color:#22d87a}
-.bal-stat-val.red{color:#ff8899}
+/* Balance card */
+.bal-card{margin:0 var(--p) 13px;background:linear-gradient(135deg,#1e1e4e 0%,#2a1a52 50%,#1a2a5e 100%);border-radius:20px;padding:20px;overflow:hidden;position:relative}
+.light .bal-card{background:linear-gradient(135deg,#3730a3,#5b21b6,#1e40af)}
+.bal-card::before{content:'';position:absolute;top:-50px;right:-30px;width:130px;height:130px;background:rgba(255,255,255,0.04);border-radius:50%}
+.bal-lbl{font-size:11px;color:rgba(255,255,255,.55);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px}
+.bal-amt{font-size:32px;font-weight:800;color:#fff;letter-spacing:-1px;line-height:1}
+.bal-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:16px}
+.bal-stat{background:rgba(255,255,255,.08);border-radius:9px;padding:8px 11px}
+.bsl{font-size:10px;color:rgba(255,255,255,.5);margin-bottom:2px}
+.bsv{font-size:14px;font-weight:700;color:#fff}
+.bsv.g{color:#4ade80}.bsv.r{color:#f87171}
 
-.quick-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 var(--pad) 16px}
-.qa-btn{background:var(--card);border:1px solid var(--border2);border-radius:var(--radius);padding:14px;cursor:pointer;text-align:center;transition:.15s}
-.qa-btn:active{transform:scale(.97)}
-.qa-btn .qa-icon{font-size:24px;margin-bottom:6px}
-.qa-btn .qa-label{font-size:13px;font-weight:600;color:var(--text);display:block}
-.qa-btn .qa-sub{font-size:11px;color:var(--text3);margin-top:2px}
-.qa-btn.green-btn{background:var(--green3);border-color:var(--green2)}
-.qa-btn.red-btn{background:var(--red3);border-color:var(--red2)}
-.light .qa-btn.green-btn{background:#d0fae8;border-color:#86efac}
-.light .qa-btn.red-btn{background:#fee2e2;border-color:#fca5a5}
+/* Quick actions */
+.qa{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:0 var(--p) 13px}
+.qbtn{background:var(--card);border:1px solid var(--border2);border-radius:var(--r);padding:12px;cursor:pointer;text-align:center;transition:.13s}
+.qbtn:active{transform:scale(.96)}
+.qi{font-size:21px;margin-bottom:4px}
+.ql{font-size:12px;font-weight:700;color:var(--text);display:block}
+.qs{font-size:10px;color:var(--text3);margin-top:1px}
+.qbtn.qg{background:var(--green3);border-color:var(--green2)}
+.qbtn.qr{background:var(--red3);border-color:var(--red2)}
+.light .qbtn.qg{background:#d8fae8;border-color:#6ee7b7}
+.light .qbtn.qr{background:#fee2e2;border-color:#fca5a5}
 
-.section{margin:0 var(--pad) 20px}
-.section-title{font-size:13px;font-weight:700;color:var(--text3);letter-spacing:.8px;text-transform:uppercase;margin-bottom:10px}
+/* Sections */
+.sec{margin:0 var(--p) 16px}
+.stitle{font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.8px;text-transform:uppercase;margin-bottom:8px}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.scard{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:12px}
+.scard .sl{font-size:10px;color:var(--text3);margin-bottom:3px}
+.scard .sv{font-size:16px;font-weight:700;color:var(--text)}
+.scard .ss{font-size:10px;color:var(--text3);margin-top:2px}
 
-.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px}
-.stat-card .s-label{font-size:11px;color:var(--text3);margin-bottom:5px}
-.stat-card .s-val{font-size:18px;font-weight:700;color:var(--text)}
-.stat-card .s-sub{font-size:11px;color:var(--text3);margin-top:3px}
+/* Chart cards */
+.cc{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:8px}
+.cc h3{font-size:11px;font-weight:600;color:var(--text2);margin-bottom:8px}
 
-.chart-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:10px}
-.chart-card h3{font-size:13px;font-weight:600;color:var(--text2);margin-bottom:12px}
+/* Txn list */
+.txn-list{display:flex;flex-direction:column;gap:6px}
+.txn{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:11px;display:flex;align-items:center;gap:10px}
+.ticon{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.ticon.dep{background:var(--green3)}.ticon.exp{background:var(--red3)}
+.light .ticon.dep{background:#d8fae8}.light .ticon.exp{background:#fee2e2}
+.tinfo{flex:1;min-width:0}
+.tname{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tsub{font-size:10px;color:var(--text3);margin-top:1px}
+.tamt{font-size:13px;font-weight:700;white-space:nowrap}
+.tamt.pos{color:var(--green)}.tamt.neg{color:var(--red)}
 
-.txn-list{display:flex;flex-direction:column;gap:8px}
-.txn-item{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;display:flex;align-items:center;gap:12px}
-.txn-icon{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
-.txn-icon.dep{background:var(--green3);color:var(--green)}
-.txn-icon.exp{background:var(--red3);color:var(--red)}
-.light .txn-icon.dep{background:#d0fae8}
-.light .txn-icon.exp{background:#fee2e2}
-.txn-info{flex:1;min-width:0}
-.txn-name{font-size:14px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.txn-sub{font-size:12px;color:var(--text3);margin-top:2px}
-.txn-amount{font-size:15px;font-weight:700;white-space:nowrap}
-.txn-amount.pos{color:var(--green)}
-.txn-amount.neg{color:var(--red)}
+/* Bottom nav */
+.bnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:420px;background:var(--bg2);border-top:1px solid var(--border2);display:flex;padding:6px 0 10px;z-index:100}
+.ni{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:2px;transition:.12s}
+.ni:active{transform:scale(.88)}
+.ni-ico{font-size:18px;color:var(--text3)}
+.ni-lbl{font-size:9px;color:var(--text3);font-weight:600}
+.ni.act .ni-ico,.ni.act .ni-lbl{color:var(--blue)}
 
-.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:420px;background:var(--bg2);border-top:1px solid var(--border2);display:flex;padding:8px 0 12px;z-index:100}
-.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;padding:4px;transition:.15s}
-.nav-item:active{transform:scale(.9)}
-.nav-icon{font-size:20px;color:var(--text3)}
-.nav-label{font-size:10px;color:var(--text3);font-weight:500}
-.nav-item.active .nav-icon,.nav-item.active .nav-label{color:var(--blue)}
-
-.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;align-items:flex-end;justify-content:center}
-.modal-overlay.open{display:flex}
-.modal{background:var(--bg2);border-radius:24px 24px 0 0;padding:24px var(--pad) 32px;width:100%;max-width:420px;max-height:85vh;overflow-y:auto}
-.modal-handle{width:40px;height:4px;background:var(--bg4);border-radius:2px;margin:0 auto 20px}
-.modal h2{font-size:18px;font-weight:700;margin-bottom:20px}
-.form-group{margin-bottom:16px}
-.form-label{font-size:12px;font-weight:600;color:var(--text3);margin-bottom:6px;display:block;letter-spacing:.5px;text-transform:uppercase}
-.form-input{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:12px 14px;font-size:15px;color:var(--text);outline:none;transition:.15s}
-.form-input:focus{border-color:var(--blue);background:var(--bg4)}
-.form-select{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:12px 14px;font-size:15px;color:var(--text);outline:none;appearance:none;cursor:pointer}
-.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.btn{width:100%;padding:15px;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;border:none;transition:.15s;margin-top:8px}
+/* Modals */
+.ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:200;align-items:flex-end;justify-content:center}
+.ov.open{display:flex}
+.modal{background:var(--bg2);border-radius:22px 22px 0 0;padding:20px var(--p) 28px;width:100%;max-width:420px;max-height:90vh;overflow-y:auto;position:relative}
+.mhandle{width:36px;height:4px;background:var(--bg4);border-radius:2px;margin:0 auto 16px}
+.modal h2{font-size:16px;font-weight:700;margin-bottom:16px}
+.cbtn{position:absolute;right:16px;top:16px;background:var(--bg3);border:none;color:var(--text2);width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center}
+.fg{margin-bottom:12px}
+.flbl{font-size:10px;font-weight:700;color:var(--text3);margin-bottom:4px;display:block;letter-spacing:.4px;text-transform:uppercase}
+.fi{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:9px;padding:10px 12px;font-size:13px;color:var(--text);outline:none;transition:.12s}
+.fi:focus{border-color:var(--blue)}
+.fsel{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:9px;padding:10px 12px;font-size:13px;color:var(--text);outline:none;appearance:none;cursor:pointer}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{width:100%;padding:13px;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;border:none;transition:.13s;margin-top:6px}
 .btn:active{transform:scale(.98)}
-.btn-primary{background:linear-gradient(135deg,var(--blue),var(--purple));color:#fff}
-.btn-danger{background:var(--red2);color:#fff}
-.btn-ghost{background:var(--bg3);color:var(--text2)}
-.close-btn{position:absolute;right:20px;top:20px;background:var(--bg3);border:none;color:var(--text2);width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center}
-.modal{position:relative}
+.bp{background:linear-gradient(135deg,var(--blue),var(--purple));color:#fff}
+.bg{background:var(--bg3);color:var(--text2)}
+.bd{background:var(--red2);color:#fff}
 
-.members-list{display:flex;flex-direction:column;gap:10px}
-.member-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;display:flex;align-items:center;gap:14px}
-.member-avatar{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;flex-shrink:0}
-.member-info{flex:1}
-.member-name{font-size:16px;font-weight:700;color:var(--text)}
-.member-dep{font-size:13px;color:var(--text2);margin-top:2px}
-.member-pct{font-size:12px;color:var(--text3);margin-top:2px}
-.member-actions{display:flex;gap:8px}
-.icon-btn{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:14px;color:var(--text2)}
+/* Members */
+.mlist{display:flex;flex-direction:column;gap:8px}
+.mcard{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:13px;display:flex;align-items:flex-start;gap:11px}
+.mav{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;flex-shrink:0;position:relative}
+.sdot{position:absolute;bottom:0;right:0;width:12px;height:12px;border-radius:50%;border:2px solid var(--card)}
+.minfo{flex:1;min-width:0}
+.mname{font-size:14px;font-weight:700}
+.mbadge{display:inline-block;padding:2px 7px;border-radius:9px;font-size:9px;font-weight:700;margin-left:5px;vertical-align:middle}
+.mdep{font-size:11px;color:var(--text2);margin-top:2px}
+.mpct{font-size:10px;color:var(--text3);margin-top:1px}
+.mact{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.ibtn{background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:4px 8px;cursor:pointer;font-size:12px;color:var(--text2)}
+.ibtn:active{transform:scale(.95)}
 
-.ledger-list{display:flex;flex-direction:column;gap:1px}
-.ledger-item{background:var(--card);padding:14px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--border)}
-.ledger-item:last-child{border-bottom:none;border-radius:0 0 var(--radius) var(--radius)}
-.ledger-item:first-child{border-radius:var(--radius) var(--radius) 0 0}
-.ledger-item:only-child{border-radius:var(--radius)}
-.l-left{flex:1;min-width:0}
-.l-desc{font-size:14px;font-weight:600;color:var(--text)}
-.l-date{font-size:11px;color:var(--text3);margin-top:3px}
-.l-right{text-align:right}
-.l-amount{font-size:14px;font-weight:700}
-.l-bal{font-size:11px;color:var(--text3);margin-top:3px}
+/* Ledger */
+.lwrap{background:var(--card);border-radius:var(--r);border:1px solid var(--border);overflow:hidden}
+.li{padding:12px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border)}
+.li:last-child{border-bottom:none}
+.ll{flex:1;min-width:0}
+.ldesc{font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ldate{font-size:10px;color:var(--text3);margin-top:1px}
+.lr{text-align:right;flex-shrink:0}
+.lamt{font-size:12px;font-weight:700}
+.lbal{font-size:10px;color:var(--text3);margin-top:1px}
 
-.search-bar{background:var(--card);border:1px solid var(--border2);border-radius:12px;padding:10px 14px;display:flex;align-items:center;gap:10px;margin-bottom:14px}
-.search-bar input{background:none;border:none;outline:none;color:var(--text);font-size:14px;flex:1}
-.search-bar input::placeholder{color:var(--text3)}
+/* Search & filter */
+.sbar{background:var(--card);border:1px solid var(--border2);border-radius:10px;padding:8px 12px;display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.sbar input{background:none;border:none;outline:none;color:var(--text);font-size:12px;flex:1}
+.sbar input::placeholder{color:var(--text3)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:3px;margin-bottom:10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex-shrink:0;background:var(--card);border:1px solid var(--border2);border-radius:18px;padding:4px 12px;font-size:10px;font-weight:700;color:var(--text3);cursor:pointer;white-space:nowrap;transition:.11s}
+.chip.on{background:var(--blue2);border-color:var(--blue);color:var(--blue)}
+.light .chip.on{background:#dbeafe;border-color:#2563eb;color:#1d4ed8}
 
-.filter-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px;scrollbar-width:none}
-.filter-row::-webkit-scrollbar{display:none}
-.filter-chip{flex-shrink:0;background:var(--card);border:1px solid var(--border2);border-radius:20px;padding:6px 14px;font-size:12px;font-weight:600;color:var(--text3);cursor:pointer;transition:.15s;white-space:nowrap}
-.filter-chip.active{background:var(--blue2);border-color:var(--blue);color:var(--blue)}
-.light .filter-chip.active{background:#dbeafe;border-color:#2563eb;color:#1d4ed8}
+/* Reports */
+.rsec{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:13px;margin-bottom:9px}
+.rrow{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border)}
+.rrow:last-child{border-bottom:none}
+.rlbl{font-size:12px;color:var(--text2)}
+.rval{font-size:12px;font-weight:700}
 
-.budget-bar-wrap{background:var(--bg3);border-radius:100px;height:14px;overflow:hidden;margin:14px 0}
-.budget-bar{height:100%;border-radius:100px;transition:width .5s ease;background:var(--green)}
-.budget-bar.warn{background:var(--amber)}
-.budget-bar.danger{background:var(--red)}
+/* Budget bar */
+.bbar-wrap{background:var(--bg3);border-radius:100px;height:10px;overflow:hidden;margin:10px 0}
+.bbar{height:100%;border-radius:100px;transition:width .4s ease;background:var(--green)}
+.bbar.warn{background:var(--amber)}.bbar.danger{background:var(--red)}
 
-.report-section{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px}
-.report-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)}
-.report-row:last-child{border-bottom:none}
-.report-row-label{font-size:14px;color:var(--text2)}
-.report-row-val{font-size:14px;font-weight:700;color:var(--text)}
+/* Participants */
+.prow{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid var(--border)}
+.prow:last-child{border-bottom:none}
+.pav{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+.pname{flex:1;font-size:13px}
+.pstatus{font-size:9px;padding:2px 6px;border-radius:8px;margin-right:3px}
+.pchk{width:20px;height:20px;border-radius:5px;border:2px solid var(--border2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11px;transition:.11s;flex-shrink:0}
+.pchk.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.sinput{width:65px;background:var(--bg3);border:1px solid var(--border2);border-radius:7px;padding:4px 7px;font-size:12px;color:var(--text);text-align:right;outline:none}
 
-.empty{text-align:center;padding:40px 20px;color:var(--text3)}
-.empty-icon{font-size:48px;margin-bottom:12px}
-.empty p{font-size:14px}
+/* Mode tabs */
+.mtabs{display:flex;gap:5px;margin-bottom:12px}
+.mtab{flex:1;padding:7px 3px;border:1px solid var(--border2);border-radius:8px;font-size:10px;font-weight:700;cursor:pointer;text-align:center;color:var(--text3);transition:.11s}
+.mtab.on{background:var(--blue2);border-color:var(--blue);color:var(--blue)}
+.light .mtab.on{background:#dbeafe;border-color:#2563eb;color:#1d4ed8}
 
-.tag{display:inline-block;background:var(--bg3);border:1px solid var(--border2);border-radius:20px;padding:3px 10px;font-size:11px;color:var(--text3);margin:2px}
+/* Calendar */
+.cal-hdr{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:3px}
+.cal-dname{font-size:9px;font-weight:700;color:var(--text3);text-align:center;padding:2px 0}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.cal-cell{aspect-ratio:1;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:11px;cursor:pointer;border:1px solid transparent;transition:.11s;position:relative}
+.cal-cell.empty{background:none;cursor:default;border-color:transparent}
+.cal-cell.td{border-color:var(--blue);color:var(--blue);font-weight:700}
+.cal-cell.cpresent{background:var(--green3);color:var(--green)}
+.cal-cell.caway{background:var(--red3);color:var(--red)}
+.cal-cell.cvac{background:var(--blue3);color:var(--blue)}
+.light .cal-cell.cpresent{background:#d8fae8;color:#0d9e50}
+.light .cal-cell.caway{background:#fee2e2;color:#dc2626}
+.light .cal-cell.cvac{background:#dbeafe;color:#2563eb}
+.cal-leg{display:flex;gap:10px;margin-top:8px;flex-wrap:wrap}
+.cal-li{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--text3)}
+.cal-dot{width:9px;height:9px;border-radius:3px}
 
-.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--green);color:#fff;padding:10px 20px;border-radius:20px;font-size:14px;font-weight:600;opacity:0;transition:.3s;pointer-events:none;z-index:999;white-space:nowrap}
+/* Avail items */
+.avlist{display:flex;flex-direction:column;gap:6px}
+.avitem{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 12px;display:flex;align-items:center;gap:8px}
+.avinfo{flex:1;min-width:0}
+.avname{font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.avdates{font-size:10px;color:var(--text3);margin-top:1px}
+
+/* Settings */
+.sitm{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:13px;margin-bottom:7px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:.12s}
+.sitm:active{transform:scale(.99)}
+.slbl{font-size:13px;font-weight:600}
+.ssub{font-size:10px;color:var(--text3);margin-top:2px}
+
+/* Toast */
+.toast{position:fixed;bottom:78px;left:50%;transform:translateX(-50%) translateY(8px);background:var(--green);color:#fff;padding:8px 16px;border-radius:16px;font-size:12px;font-weight:700;opacity:0;transition:.25s;pointer-events:none;z-index:999;white-space:nowrap;max-width:320px;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-.toast.error{background:var(--red)}
+.toast.err{background:var(--red)}
 
-.progress-ring{display:flex;align-items:center;justify-content:center;margin:16px 0}
+/* Empty */
+.empty{text-align:center;padding:32px 16px;color:var(--text3)}
+.empty-ico{font-size:40px;margin-bottom:8px}
+.empty p{font-size:12px}
 
-.settings-item{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;cursor:pointer}
-.settings-item:active{transform:scale(.99)}
-.settings-label{font-size:15px;font-weight:600;color:var(--text)}
-.settings-sub{font-size:12px;color:var(--text3);margin-top:3px}
-.settings-arrow{color:var(--text3);font-size:18px}
-.toggle{width:44px;height:24px;background:var(--bg4);border-radius:12px;position:relative;cursor:pointer;transition:.2s}
-.toggle.on{background:var(--blue)}
-.toggle::after{content:'';position:absolute;width:20px;height:20px;background:#fff;border-radius:50%;top:2px;left:2px;transition:.2s}
-.toggle.on::after{left:22px}
-
-.fab{position:fixed;bottom:80px;right:calc(50% - 210px + 16px);background:linear-gradient(135deg,var(--blue),var(--purple));width:56px;height:56px;border-radius:50%;border:none;color:#fff;font-size:28px;cursor:pointer;box-shadow:0 4px 20px rgba(91,141,245,.4);display:flex;align-items:center;justify-content:center;z-index:99;transition:.15s}
-.fab:active{transform:scale(.92)}
+/* Expense history swipe actions */
+.exp-item{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:12px;display:flex;align-items:center;gap:10px;margin-bottom:6px;position:relative}
+.exp-info{flex:1;min-width:0}
+.exp-cat{font-size:11px;font-weight:700;color:var(--text3)}
+.exp-desc{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.exp-meta{font-size:10px;color:var(--text3);margin-top:2px}
+.exp-amt{font-size:14px;font-weight:700;color:var(--red);flex-shrink:0}
+.exp-del{background:var(--red3);border:1px solid var(--red2);border-radius:8px;padding:4px 8px;cursor:pointer;font-size:11px;color:var(--red);flex-shrink:0}
+.exp-del:active{transform:scale(.95)}
 </style>
-</head>
-<body>
 
-<div class="app" id="app">
+<div class="app">
 
-<div class="screen active" id="screen-dashboard">
-  <div class="header">
-    <div class="header-row">
+<!-- DASHBOARD -->
+<div class="scr act" id="scr-home">
+  <div class="hdr">
+    <div class="hrow">
       <h1>FlatWallet Pro</h1>
-      <div style="display:flex;gap:8px;align-items:center">
-        <button class="theme-btn" onclick="toggleTheme()">🌙 Dark</button>
-        <span style="font-size:12px;color:var(--text3)" id="month-label"></span>
+      <div style="display:flex;gap:6px;align-items:center">
+        <button class="hbtn" id="theme-btn" onclick="toggleTheme()">🌙 Dark</button>
+        <span style="font-size:10px;color:var(--text3)" id="month-lbl"></span>
       </div>
     </div>
   </div>
 
-  <div class="balance-card">
-    <div class="bal-label">Wallet Balance</div>
-    <div class="bal-amount" id="dash-balance">₹0</div>
-    <div class="bal-stats">
-      <div class="bal-stat">
-        <div class="bal-stat-label">Total Deposits</div>
-        <div class="bal-stat-val green" id="dash-deposits">₹0</div>
-      </div>
-      <div class="bal-stat">
-        <div class="bal-stat-label">Total Expenses</div>
-        <div class="bal-stat-val red" id="dash-expenses">₹0</div>
-      </div>
-      <div class="bal-stat">
-        <div class="bal-stat-label">Opening Balance</div>
-        <div class="bal-stat-val" id="dash-opening">₹0</div>
-      </div>
-      <div class="bal-stat">
-        <div class="bal-stat-label">Today's Spending</div>
-        <div class="bal-stat-val red" id="dash-today">₹0</div>
-      </div>
+  <div class="bal-card">
+    <div class="bal-lbl">Wallet Balance</div>
+    <div class="bal-amt" id="d-bal">₹0</div>
+    <div class="bal-grid">
+      <div class="bal-stat"><div class="bsl">Deposits</div><div class="bsv g" id="d-dep">₹0</div></div>
+      <div class="bal-stat"><div class="bsl">Expenses</div><div class="bsv r" id="d-exp">₹0</div></div>
+      <div class="bal-stat"><div class="bsl">Opening</div><div class="bsv" id="d-open">₹0</div></div>
+      <div class="bal-stat"><div class="bsl">Today spent</div><div class="bsv r" id="d-today">₹0</div></div>
     </div>
   </div>
 
-  <div class="quick-actions">
-    <button class="qa-btn green-btn" onclick="openDepositModal()">
-      <div class="qa-icon">💰</div>
-      <span class="qa-label">Add Deposit</span>
-      <div class="qa-sub">Member contribution</div>
-    </button>
-    <button class="qa-btn red-btn" onclick="openExpenseModal()">
-      <div class="qa-icon">🛒</div>
-      <span class="qa-label">Add Expense</span>
-      <div class="qa-sub">Record spending</div>
-    </button>
+  <div class="qa">
+    <button class="qbtn qg" onclick="openDepModal()"><div class="qi">💰</div><span class="ql">Add Deposit</span><div class="qs">Member contribution</div></button>
+    <button class="qbtn qr" onclick="openExpModal()"><div class="qi">🛒</div><span class="ql">Add Expense</span><div class="qs">Record spending</div></button>
   </div>
 
-  <div class="section">
-    <div class="section-title">Quick Stats</div>
-    <div class="stats-grid">
-      <div class="stat-card">
-        <div class="s-label">Highest Expense</div>
-        <div class="s-val" id="stat-highest">₹0</div>
-        <div class="s-sub" id="stat-highest-cat">—</div>
-      </div>
-      <div class="stat-card">
-        <div class="s-label">Daily Average</div>
-        <div class="s-val" id="stat-daily-avg">₹0</div>
-        <div class="s-sub">this month</div>
-      </div>
-      <div class="stat-card">
-        <div class="s-label">Budget Used</div>
-        <div class="s-val" id="stat-budget-pct">0%</div>
-        <div class="s-sub" id="stat-budget-sub">of ₹0 limit</div>
-      </div>
-      <div class="stat-card">
-        <div class="s-label">Top Category</div>
-        <div class="s-val" style="font-size:14px" id="stat-top-cat">—</div>
-        <div class="s-sub" id="stat-top-cat-amt">₹0</div>
-      </div>
+  <div class="sec">
+    <div class="stitle">Quick Stats</div>
+    <div class="sgrid">
+      <div class="scard"><div class="sl">Highest expense</div><div class="sv" id="s-hi">₹0</div><div class="ss" id="s-hi-c">—</div></div>
+      <div class="scard"><div class="sl">Daily average</div><div class="sv" id="s-avg">₹0</div><div class="ss">this month</div></div>
+      <div class="scard"><div class="sl">Budget used</div><div class="sv" id="s-bp">0%</div><div class="ss" id="s-bl">not set</div></div>
+      <div class="scard"><div class="sl">Members</div><div class="sv" id="s-ma">0</div><div class="ss" id="s-maw">0 away</div></div>
     </div>
   </div>
 
-  <div class="section">
-    <div class="section-title">Expense Trend</div>
-    <div class="chart-card">
-      <canvas id="trendChart" height="140"></canvas>
-    </div>
-    <div class="chart-card">
-      <h3>Category Breakdown</h3>
-      <canvas id="pieChart" height="180"></canvas>
-    </div>
+  <div class="sec">
+    <div class="stitle">6-Month Trend</div>
+    <div class="cc"><canvas id="trendChart" height="125"></canvas></div>
+    <div class="cc"><h3>Category breakdown (this month)</h3><canvas id="pieChart" height="165"></canvas></div>
   </div>
 
-  <div class="section">
-    <div class="section-title">Recent Transactions</div>
+  <div class="sec">
+    <div class="stitle">Recent Transactions</div>
     <div class="txn-list" id="recent-txns"></div>
   </div>
 </div>
 
-<div class="screen" id="screen-members">
-  <div class="header">
-    <div class="header-row">
+<!-- MEMBERS -->
+<div class="scr" id="scr-members">
+  <div class="hdr">
+    <div class="hrow">
       <h1>Members</h1>
-      <button class="theme-btn" onclick="openAddMemberModal()">+ Add</button>
+      <div style="display:flex;gap:6px">
+        <button class="hbtn" onclick="openAvailModal()">+ Away</button>
+        <button class="hbtn" onclick="openAddMemberModal()">+ Member</button>
+      </div>
     </div>
   </div>
-  <div class="section">
-    <div class="members-list" id="members-list"></div>
+  <div class="sec">
+    <div class="stitle">Flat members</div>
+    <div id="members-list"></div>
+    <div style="margin-top:14px">
+      <div class="stitle">Availability periods</div>
+      <div class="avlist" id="avail-list"></div>
+    </div>
   </div>
 </div>
 
-<div class="screen" id="screen-ledger">
-  <div class="header">
-    <div class="header-row">
+<!-- CALENDAR -->
+<div class="scr" id="scr-calendar">
+  <div class="hdr">
+    <div class="hrow">
+      <h1>Attendance</h1>
+      <div style="display:flex;gap:6px">
+        <button class="hbtn" onclick="calPrev()">‹ Prev</button>
+        <button class="hbtn" onclick="calNext()">Next ›</button>
+      </div>
+    </div>
+  </div>
+  <div class="sec">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+      <span style="font-size:15px;font-weight:700" id="cal-month"></span>
+    </div>
+    <div class="fg">
+      <label class="flbl">Member</label>
+      <select class="fsel" id="cal-member" onchange="renderCal()"></select>
+    </div>
+    <div class="cal-hdr" id="cal-dnames"></div>
+    <div class="cal-grid" id="cal-grid"></div>
+    <div class="cal-leg">
+      <div class="cal-li"><div class="cal-dot cpresent" style="background:var(--green3);border:1px solid var(--green2)"></div>Present</div>
+      <div class="cal-li"><div class="cal-dot caway" style="background:var(--red3);border:1px solid var(--red2)"></div>Away</div>
+      <div class="cal-li"><div class="cal-dot cvac" style="background:var(--blue3);border:1px solid var(--blue2)"></div>Vacation</div>
+      <div class="cal-li"><div class="cal-dot" style="border:1px solid var(--blue)"></div>Today</div>
+    </div>
+    <p style="font-size:11px;color:var(--text3);margin-top:10px">Tap a date to cycle: Present → Away → Vacation → Clear. This auto-suggests participants when adding expenses.</p>
+  </div>
+</div>
+
+<!-- EXPENSE HISTORY -->
+<div class="scr" id="scr-expenses">
+  <div class="hdr">
+    <div class="hrow">
+      <h1>Expenses</h1>
+      <button class="hbtn" onclick="openExpModal()">+ Add</button>
+    </div>
+  </div>
+  <div class="sec">
+    <div class="sbar">
+      <span>🔍</span>
+      <input type="text" placeholder="Search expenses..." id="exp-search" oninput="renderExpenses()">
+    </div>
+    <div class="chips" id="exp-filter-chips">
+      <div class="chip on" onclick="setExpFilter('all',this)">All</div>
+      <div class="chip" onclick="setExpFilter('Rent',this)">Rent</div>
+      <div class="chip" onclick="setExpFilter('Food',this)">Food</div>
+      <div class="chip" onclick="setExpFilter('Grocery',this)">Grocery</div>
+      <div class="chip" onclick="setExpFilter('Milk',this)">Milk</div>
+      <div class="chip" onclick="setExpFilter('Electricity',this)">Electricity</div>
+      <div class="chip" onclick="setExpFilter('Internet',this)">Internet</div>
+      <div class="chip" onclick="setExpFilter('Miscellaneous',this)">Other</div>
+    </div>
+    <div id="exp-list"></div>
+  </div>
+</div>
+
+<!-- LEDGER -->
+<div class="scr" id="scr-ledger">
+  <div class="hdr">
+    <div class="hrow">
       <h1>Ledger</h1>
-      <span style="font-size:12px;color:var(--text3)">Bank statement view</span>
+      <span style="font-size:10px;color:var(--text3)">Running balance</span>
     </div>
   </div>
-  <div class="section">
-    <div class="search-bar">
-      <span style="font-size:16px">🔍</span>
-      <input type="text" placeholder="Search transactions..." id="ledger-search" oninput="renderLedger()">
+  <div class="sec">
+    <div class="sbar">
+      <span>🔍</span>
+      <input type="text" placeholder="Search ledger..." id="led-search" oninput="renderLedger()">
     </div>
-    <div class="filter-row" id="ledger-filters">
-      <div class="filter-chip active" onclick="setLedgerFilter('all',this)">All</div>
-      <div class="filter-chip" onclick="setLedgerFilter('deposit',this)">Deposits</div>
-      <div class="filter-chip" onclick="setLedgerFilter('expense',this)">Expenses</div>
+    <div class="chips" id="led-chips">
+      <div class="chip on" onclick="setLF('all',this)">All</div>
+      <div class="chip" onclick="setLF('deposit',this)">Deposits</div>
+      <div class="chip" onclick="setLF('expense',this)">Expenses</div>
     </div>
-    <div id="ledger-list" style="background:var(--card);border-radius:var(--radius);border:1px solid var(--border);overflow:hidden"></div>
+    <div class="lwrap" id="led-list"></div>
   </div>
 </div>
 
-<div class="screen" id="screen-reports">
-  <div class="header">
-    <div class="header-row">
+<!-- REPORTS -->
+<div class="scr" id="scr-reports">
+  <div class="hdr">
+    <div class="hrow">
       <h1>Reports</h1>
-      <button class="theme-btn" onclick="exportCSV()">📥 Export</button>
+      <button class="hbtn" onclick="exportCSV()">📥 CSV</button>
     </div>
   </div>
-  <div class="section">
-    <div class="report-section">
-      <div class="section-title" style="margin-bottom:8px">Monthly Summary</div>
-      <div class="report-row"><span class="report-row-label">Opening Balance</span><span class="report-row-val" id="r-opening">₹0</span></div>
-      <div class="report-row"><span class="report-row-label">Total Deposits</span><span class="report-row-val" style="color:var(--green)" id="r-deposits">₹0</span></div>
-      <div class="report-row"><span class="report-row-label">Total Expenses</span><span class="report-row-val" style="color:var(--red)" id="r-expenses">₹0</span></div>
-      <div class="report-row"><span class="report-row-label">Closing Balance</span><span class="report-row-val" id="r-closing">₹0</span></div>
-      <div class="report-row"><span class="report-row-label">Daily Average</span><span class="report-row-val" id="r-daily">₹0</span></div>
-      <div class="report-row"><span class="report-row-label">Biggest Expense</span><span class="report-row-val" id="r-biggest">₹0</span></div>
+  <div class="sec">
+    <div class="stitle">Monthly Summary</div>
+    <div class="rsec">
+      <div class="rrow"><span class="rlbl">Opening balance</span><span class="rval" id="r-open">₹0</span></div>
+      <div class="rrow"><span class="rlbl">Total deposits</span><span class="rval" style="color:var(--green)" id="r-dep">₹0</span></div>
+      <div class="rrow"><span class="rlbl">Total expenses</span><span class="rval" style="color:var(--red)" id="r-exp">₹0</span></div>
+      <div class="rrow"><span class="rlbl">Closing balance</span><span class="rval" id="r-close">₹0</span></div>
+      <div class="rrow"><span class="rlbl">Daily average</span><span class="rval" id="r-avg">₹0</span></div>
+      <div class="rrow"><span class="rlbl">Biggest expense</span><span class="rval" id="r-big">₹0</span></div>
     </div>
-    <div class="section-title">Category Breakdown</div>
-    <div id="report-cats"></div>
-    <div class="section-title" style="margin-top:14px">Member Contributions</div>
-    <div id="report-members"></div>
-    <div class="section-title" style="margin-top:14px">Expense Trend</div>
-    <div class="chart-card">
-      <canvas id="reportChart" height="160"></canvas>
-    </div>
+
+    <div class="stitle">Member Status</div>
+    <div id="r-mstatus" style="margin-bottom:12px"></div>
+
+    <div class="stitle">Expense Participation</div>
+    <div id="r-partici" style="margin-bottom:12px"></div>
+
+    <div class="stitle">Category Breakdown</div>
+    <div id="r-cats" style="margin-bottom:12px"></div>
+
+    <div class="stitle">Member Contributions</div>
+    <div id="r-membs" style="margin-bottom:12px"></div>
+
+    <div class="stitle">Trend Chart</div>
+    <div class="cc"><canvas id="rep-chart" height="145"></canvas></div>
   </div>
 </div>
 
-<div class="screen" id="screen-settings">
-  <div class="header">
-    <div class="header-row">
-      <h1>Settings</h1>
+<!-- SETTINGS -->
+<div class="scr" id="scr-settings">
+  <div class="hdr"><div class="hrow"><h1>Settings</h1></div></div>
+  <div class="sec">
+    <div class="stitle">Budget</div>
+    <div class="sitm" onclick="openBudgetModal()">
+      <div><div class="slbl">Monthly Budget</div><div class="ssub" id="bgt-display">Not set</div></div>
+      <span style="color:var(--text3)">›</span>
     </div>
-  </div>
-  <div class="section">
-    <div class="section-title">Budget</div>
-    <div class="settings-item" onclick="openBudgetModal()">
-      <div>
-        <div class="settings-label">Monthly Budget Limit</div>
-        <div class="settings-sub" id="budget-display">Not set</div>
+    <div class="rsec">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2px">
+        <span style="font-size:12px;color:var(--text2)">Spent this month</span>
+        <span style="font-size:14px;font-weight:700" id="s-spent">₹0</span>
       </div>
-      <div class="settings-arrow">›</div>
-    </div>
-
-    <div class="section-title" style="margin-top:14px">Budget Status</div>
-    <div class="report-section">
-      <div style="display:flex;justify-content:space-between;align-items:baseline">
-        <span style="font-size:14px;color:var(--text2)">Spent this month</span>
-        <span style="font-size:16px;font-weight:700;color:var(--text)" id="s-spent">₹0</span>
-      </div>
-      <div class="budget-bar-wrap"><div class="budget-bar" id="s-budget-bar" style="width:0%"></div></div>
+      <div class="bbar-wrap"><div class="bbar" id="s-bbar" style="width:0%"></div></div>
       <div style="display:flex;justify-content:space-between">
-        <span style="font-size:12px;color:var(--text3)" id="s-pct">0%</span>
-        <span style="font-size:12px;color:var(--text3)" id="s-remaining-budget">₹0 remaining</span>
+        <span style="font-size:10px;color:var(--text3)" id="s-pct">0%</span>
+        <span style="font-size:10px;color:var(--text3)" id="s-rem">—</span>
       </div>
     </div>
 
-    <div class="section-title" style="margin-top:14px">Data</div>
-    <div class="settings-item" onclick="backupData()">
-      <div>
-        <div class="settings-label">💾 Backup Data</div>
-        <div class="settings-sub">Download as JSON file</div>
-      </div>
-      <div class="settings-arrow">›</div>
-    </div>
-    <div class="settings-item" onclick="document.getElementById('restore-input').click()">
-      <div>
-        <div class="settings-label">📂 Restore Data</div>
-        <div class="settings-sub">Import from JSON backup</div>
-      </div>
-      <div class="settings-arrow">›</div>
-    </div>
-    <input type="file" id="restore-input" accept=".json" style="display:none" onchange="restoreData(event)">
-    <div class="settings-item" onclick="exportCSV()">
-      <div>
-        <div class="settings-label">📊 Export CSV</div>
-        <div class="settings-sub">All transactions as spreadsheet</div>
-      </div>
-      <div class="settings-arrow">›</div>
+    <div class="stitle" style="margin-top:14px">Opening Balance</div>
+    <div class="sitm" onclick="openOpeningModal()">
+      <div><div class="slbl">Set Opening Balance</div><div class="ssub" id="opening-display">₹0</div></div>
+      <span style="color:var(--text3)">›</span>
     </div>
 
-    <div class="section-title" style="margin-top:14px">Danger Zone</div>
-    <div class="settings-item" onclick="resetDB()" style="border-color:var(--red2)">
-      <div>
-        <div class="settings-label" style="color:var(--red)">🗑️ Reset All Data</div>
-        <div class="settings-sub">Permanently delete everything</div>
-      </div>
-      <div class="settings-arrow" style="color:var(--red)">›</div>
+    <div class="stitle" style="margin-top:14px">Data Management</div>
+    <div class="sitm" onclick="backupData()"><div><div class="slbl">💾 Backup Data</div><div class="ssub">Download as JSON</div></div><span style="color:var(--text3)">›</span></div>
+    <div class="sitm" onclick="document.getElementById('ri').click()"><div><div class="slbl">📂 Restore Data</div><div class="ssub">Import from JSON backup</div></div><span style="color:var(--text3)">›</span></div>
+    <input type="file" id="ri" accept=".json" style="display:none" onchange="restoreData(event)">
+    <div class="sitm" onclick="exportCSV()"><div><div class="slbl">📊 Export CSV</div><div class="ssub">All transactions as spreadsheet</div></div><span style="color:var(--text3)">›</span></div>
+
+    <div class="stitle" style="margin-top:14px">Danger Zone</div>
+    <div class="sitm" onclick="resetDB()" style="border-color:var(--red2)">
+      <div><div class="slbl" style="color:var(--red)">🗑️ Reset All Data</div><div class="ssub">Permanently delete everything</div></div>
+      <span style="color:var(--red)">›</span>
     </div>
 
-    <div style="text-align:center;margin-top:30px;color:var(--text3);font-size:13px">
-      <div style="font-weight:700;color:var(--text2);margin-bottom:4px">FlatWallet Pro v1.0</div>
-      <div>Offline-first shared wallet tracker</div>
-      <div style="margin-top:4px">Built for shared flats 🏠</div>
+    <div style="text-align:center;margin-top:28px;color:var(--text3);font-size:11px;line-height:1.7">
+      <div style="font-weight:700;font-size:13px;color:var(--text2);margin-bottom:3px">FlatWallet Pro v2.0</div>
+      <div>Offline-first · Dynamic participation · Attendance calendar</div>
+      <div>All data stored locally on your device 🔒</div>
     </div>
   </div>
 </div>
 
-</div>
+</div><!-- end .app -->
 
-<nav class="bottom-nav">
-  <div class="nav-item active" onclick="showScreen('dashboard',this)">
-    <div class="nav-icon">🏠</div>
-    <div class="nav-label">Home</div>
-  </div>
-  <div class="nav-item" onclick="showScreen('members',this)">
-    <div class="nav-icon">👥</div>
-    <div class="nav-label">Members</div>
-  </div>
-  <div class="nav-item" onclick="showScreen('ledger',this)">
-    <div class="nav-icon">📋</div>
-    <div class="nav-label">Ledger</div>
-  </div>
-  <div class="nav-item" onclick="showScreen('reports',this)">
-    <div class="nav-icon">📊</div>
-    <div class="nav-label">Reports</div>
-  </div>
-  <div class="nav-item" onclick="showScreen('settings',this)">
-    <div class="nav-icon">⚙️</div>
-    <div class="nav-label">Settings</div>
-  </div>
+<!-- BOTTOM NAV -->
+<nav class="bnav">
+  <div class="ni act" onclick="nav('home',this)"><div class="ni-ico">🏠</div><div class="ni-lbl">Home</div></div>
+  <div class="ni" onclick="nav('members',this)"><div class="ni-ico">👥</div><div class="ni-lbl">Members</div></div>
+  <div class="ni" onclick="nav('calendar',this)"><div class="ni-ico">📅</div><div class="ni-lbl">Calendar</div></div>
+  <div class="ni" onclick="nav('expenses',this)"><div class="ni-ico">🛒</div><div class="ni-lbl">Expenses</div></div>
+  <div class="ni" onclick="nav('ledger',this)"><div class="ni-ico">📋</div><div class="ni-lbl">Ledger</div></div>
+  <div class="ni" onclick="nav('reports',this)"><div class="ni-ico">📊</div><div class="ni-lbl">Reports</div></div>
+  <div class="ni" onclick="nav('settings',this)"><div class="ni-ico">⚙️</div><div class="ni-lbl">Settings</div></div>
 </nav>
 
-<div class="modal-overlay" id="deposit-modal" onclick="closeModal('deposit-modal',event)">
+<!-- DEPOSIT MODAL -->
+<div class="ov" id="ov-dep" onclick="closeOv('ov-dep',event)">
 <div class="modal">
-  <div class="modal-handle"></div>
-  <button class="close-btn" onclick="closeModalDirect('deposit-modal')">✕</button>
+  <div class="mhandle"></div>
+  <button class="cbtn" onclick="closeM('ov-dep')">✕</button>
   <h2>💰 Add Deposit</h2>
-  <div class="form-group">
-    <label class="form-label">Member *</label>
-    <select class="form-select" id="dep-member"></select>
+  <div class="fg"><label class="flbl">Member *</label><select class="fsel" id="dep-memb"></select></div>
+  <div class="fg"><label class="flbl">Amount (₹) *</label><input type="number" class="fi" id="dep-amt" placeholder="8000" min="1"></div>
+  <div class="frow">
+    <div class="fg"><label class="flbl">Date *</label><input type="date" class="fi" id="dep-date"></div>
+    <div class="fg"><label class="flbl">Method</label><select class="fsel" id="dep-meth"><option>Cash</option><option>UPI</option><option>Bank Transfer</option><option>Card</option></select></div>
   </div>
-  <div class="form-group">
-    <label class="form-label">Amount (₹) *</label>
-    <input type="number" class="form-input" id="dep-amount" placeholder="0" min="1">
-  </div>
-  <div class="form-row">
-    <div class="form-group">
-      <label class="form-label">Date *</label>
-      <input type="date" class="form-input" id="dep-date">
-    </div>
-    <div class="form-group">
-      <label class="form-label">Payment Method</label>
-      <select class="form-select" id="dep-method">
-        <option>Cash</option>
-        <option>UPI</option>
-        <option>Bank Transfer</option>
-        <option>Card</option>
-      </select>
-    </div>
-  </div>
-  <div class="form-group">
-    <label class="form-label">Transaction Reference</label>
-    <input type="text" class="form-input" id="dep-ref" placeholder="UPI ID / TXN no.">
-  </div>
-  <div class="form-group">
-    <label class="form-label">Notes</label>
-    <input type="text" class="form-input" id="dep-notes" placeholder="Optional note...">
-  </div>
-  <button class="btn btn-primary" onclick="saveDeposit()">Save Deposit</button>
-  <button class="btn btn-ghost" onclick="closeModalDirect('deposit-modal')" style="margin-top:8px">Cancel</button>
+  <div class="fg"><label class="flbl">Reference</label><input type="text" class="fi" id="dep-ref" placeholder="UPI/TXN ID (optional)"></div>
+  <div class="fg"><label class="flbl">Notes</label><input type="text" class="fi" id="dep-notes" placeholder="Optional note"></div>
+  <button class="btn bp" onclick="saveDeposit()">Save Deposit</button>
+  <button class="btn bg" onclick="closeM('ov-dep')">Cancel</button>
 </div>
 </div>
 
-<div class="modal-overlay" id="expense-modal" onclick="closeModal('expense-modal',event)">
+<!-- EXPENSE MODAL -->
+<div class="ov" id="ov-exp" onclick="closeOv('ov-exp',event)">
 <div class="modal">
-  <div class="modal-handle"></div>
-  <button class="close-btn" onclick="closeModalDirect('expense-modal')">✕</button>
+  <div class="mhandle"></div>
+  <button class="cbtn" onclick="closeM('ov-exp')">✕</button>
   <h2>🛒 Add Expense</h2>
-  <div class="form-group">
-    <label class="form-label">Amount (₹) *</label>
-    <input type="number" class="form-input" id="exp-amount" placeholder="0" min="1">
+  <div class="frow">
+    <div class="fg"><label class="flbl">Amount (₹) *</label><input type="number" class="fi" id="e-amt" placeholder="0" min="1" oninput="updateCustomTotal()"></div>
+    <div class="fg"><label class="flbl">Date *</label><input type="date" class="fi" id="e-date" onchange="onExpDateChange()"></div>
   </div>
-  <div class="form-row">
-    <div class="form-group">
-      <label class="form-label">Category *</label>
-      <select class="form-select" id="exp-category">
-        <option>Rent</option><option>Food</option><option>Grocery</option>
-        <option>Milk</option><option>Vegetables</option><option>Electricity</option>
-        <option>Internet</option><option>Water</option><option>Gas</option>
-        <option>Cleaning</option><option>Maid</option><option>Maintenance</option>
-        <option>Furniture</option><option>Medicine</option><option>Transport</option>
-        <option>Entertainment</option><option>Miscellaneous</option>
+  <div class="frow">
+    <div class="fg"><label class="flbl">Category *</label>
+      <select class="fsel" id="e-cat">
+        <option>Rent</option><option>Food</option><option>Grocery</option><option>Milk</option><option>Vegetables</option>
+        <option>Electricity</option><option>Internet</option><option>Water</option><option>Gas</option>
+        <option>Cleaning</option><option>Maid</option><option>Maintenance</option><option>Furniture</option>
+        <option>Medicine</option><option>Transport</option><option>Entertainment</option><option>Miscellaneous</option>
       </select>
     </div>
-    <div class="form-group">
-      <label class="form-label">Date *</label>
-      <input type="date" class="form-input" id="exp-date">
+    <div class="fg"><label class="flbl">Payment</label><select class="fsel" id="e-meth"><option>Cash</option><option>UPI</option><option>Card</option><option>Bank Transfer</option></select></div>
+  </div>
+  <div class="fg"><label class="flbl">Description</label><input type="text" class="fi" id="e-desc" placeholder="What was this for?"></div>
+  <div class="fg"><label class="flbl">Merchant / Vendor</label><input type="text" class="fi" id="e-merch" placeholder="Shop or vendor name"></div>
+  <div class="fg">
+    <label class="flbl">Participation Mode</label>
+    <div class="mtabs">
+      <div class="mtab on" id="mt-all" onclick="setMode('ALL')">All Active</div>
+      <div class="mtab" id="mt-sel" onclick="setMode('SELECTED')">Select</div>
+      <div class="mtab" id="mt-cust" onclick="setMode('CUSTOM')">Custom Split</div>
     </div>
   </div>
-  <div class="form-group">
-    <label class="form-label">Description</label>
-    <input type="text" class="form-input" id="exp-desc" placeholder="What was this for?">
-  </div>
-  <div class="form-row">
-    <div class="form-group">
-      <label class="form-label">Merchant</label>
-      <input type="text" class="form-input" id="exp-merchant" placeholder="Shop name">
-    </div>
-    <div class="form-group">
-      <label class="form-label">Payment</label>
-      <select class="form-select" id="exp-method">
-        <option>Cash</option><option>UPI</option><option>Card</option><option>Bank Transfer</option>
-      </select>
+  <div class="fg">
+    <label class="flbl">Participants <span id="pmode-note" style="font-weight:400;font-size:9px;color:var(--text3)"></span></label>
+    <div id="part-list" style="background:var(--bg3);border-radius:9px;padding:7px 11px"></div>
+    <div id="custom-total-wrap" style="display:none;margin-top:6px;text-align:right">
+      <span style="font-size:11px;color:var(--text3)">Custom total: </span>
+      <span style="font-size:11px;font-weight:700" id="custom-total">₹0</span>
+      <span style="font-size:10px;color:var(--text3)" id="custom-match"></span>
     </div>
   </div>
-  <div class="form-group">
-    <label class="form-label">Tags (comma separated)</label>
-    <input type="text" class="form-input" id="exp-tags" placeholder="monthly, recurring...">
-  </div>
-  <div class="form-group">
-    <label class="form-label">Notes</label>
-    <input type="text" class="form-input" id="exp-notes" placeholder="Optional note...">
-  </div>
-  <button class="btn btn-primary" onclick="saveExpense()">Save Expense</button>
-  <button class="btn btn-ghost" onclick="closeModalDirect('expense-modal')" style="margin-top:8px">Cancel</button>
+  <div class="fg"><label class="flbl">Tags</label><input type="text" class="fi" id="e-tags" placeholder="monthly, recurring (comma separated)"></div>
+  <div class="fg"><label class="flbl">Notes</label><input type="text" class="fi" id="e-notes" placeholder="Optional"></div>
+  <button class="btn bp" onclick="saveExpense()">Save Expense</button>
+  <button class="btn bg" onclick="closeM('ov-exp')">Cancel</button>
 </div>
 </div>
 
-<div class="modal-overlay" id="member-modal" onclick="closeModal('member-modal',event)">
+<!-- MEMBER MODAL -->
+<div class="ov" id="ov-member" onclick="closeOv('ov-member',event)">
 <div class="modal">
-  <div class="modal-handle"></div>
-  <button class="close-btn" onclick="closeModalDirect('member-modal')">✕</button>
-  <h2 id="member-modal-title">Add Member</h2>
-  <input type="hidden" id="member-edit-id">
-  <div class="form-group">
-    <label class="form-label">Name *</label>
-    <input type="text" class="form-input" id="member-name" placeholder="Full name">
+  <div class="mhandle"></div>
+  <button class="cbtn" onclick="closeM('ov-member')">✕</button>
+  <h2 id="mm-title">Add Member</h2>
+  <input type="hidden" id="mm-id">
+  <div class="fg"><label class="flbl">Name *</label><input type="text" class="fi" id="mm-name" placeholder="Full name"></div>
+  <div class="fg"><label class="flbl">Phone</label><input type="text" class="fi" id="mm-phone" placeholder="Optional"></div>
+  <div class="frow">
+    <div class="fg"><label class="flbl">Status</label>
+      <select class="fsel" id="mm-status">
+        <option value="active">Active</option>
+        <option value="away">Away</option>
+        <option value="guest">Guest</option>
+        <option value="joined_later">Joined Later</option>
+        <option value="left">Left Flat</option>
+      </select>
+    </div>
+    <div class="fg"><label class="flbl">Color</label><input type="color" class="fi" id="mm-color" value="#5b8df5" style="height:40px;cursor:pointer"></div>
   </div>
-  <div class="form-group">
-    <label class="form-label">Phone</label>
-    <input type="text" class="form-input" id="member-phone" placeholder="Optional">
+  <div class="frow">
+    <div class="fg"><label class="flbl">Join Date</label><input type="date" class="fi" id="mm-join"></div>
+    <div class="fg"><label class="flbl">Leave Date</label><input type="date" class="fi" id="mm-leave"></div>
   </div>
-  <div class="form-group">
-    <label class="form-label">Color</label>
-    <input type="color" class="form-input" id="member-color" value="#5b8df5" style="height:44px;cursor:pointer">
-  </div>
-  <button class="btn btn-primary" onclick="saveMember()">Save Member</button>
-  <button class="btn btn-ghost" onclick="closeModalDirect('member-modal')" style="margin-top:8px">Cancel</button>
+  <div class="fg"><label class="flbl">Default Contribution (₹)</label><input type="number" class="fi" id="mm-contrib" placeholder="8000"></div>
+  <div class="fg"><label class="flbl">Notes</label><input type="text" class="fi" id="mm-notes" placeholder="e.g. joined mid-month"></div>
+  <button class="btn bp" onclick="saveMember()">Save Member</button>
+  <button class="btn bg" onclick="closeM('ov-member')">Cancel</button>
 </div>
 </div>
 
-<div class="modal-overlay" id="budget-modal" onclick="closeModal('budget-modal',event)">
+<!-- AVAILABILITY MODAL -->
+<div class="ov" id="ov-avail" onclick="closeOv('ov-avail',event)">
 <div class="modal">
-  <div class="modal-handle"></div>
-  <button class="close-btn" onclick="closeModalDirect('budget-modal')">✕</button>
+  <div class="mhandle"></div>
+  <button class="cbtn" onclick="closeM('ov-avail')">✕</button>
+  <h2>Mark Availability</h2>
+  <div class="fg"><label class="flbl">Member *</label><select class="fsel" id="av-memb"></select></div>
+  <div class="fg"><label class="flbl">Status</label>
+    <select class="fsel" id="av-status">
+      <option value="away">Away (home visit etc.)</option>
+      <option value="vacation">Vacation</option>
+      <option value="temporary_leave">Temporary Leave</option>
+      <option value="present">Mark as Present</option>
+    </select>
+  </div>
+  <div class="frow">
+    <div class="fg"><label class="flbl">Start Date *</label><input type="date" class="fi" id="av-start"></div>
+    <div class="fg"><label class="flbl">End Date *</label><input type="date" class="fi" id="av-end"></div>
+  </div>
+  <div class="fg"><label class="flbl">Reason</label><input type="text" class="fi" id="av-reason" placeholder="e.g. Visited home, Diwali holidays"></div>
+  <div style="font-size:11px;color:var(--text3);margin-bottom:10px">This period will auto-exclude the member from expenses during the away dates, and override attendance calendar.</div>
+  <button class="btn bp" onclick="saveAvail()">Save Period</button>
+  <button class="btn bg" onclick="closeM('ov-avail')">Cancel</button>
+</div>
+</div>
+
+<!-- BUDGET MODAL -->
+<div class="ov" id="ov-budget" onclick="closeOv('ov-budget',event)">
+<div class="modal">
+  <div class="mhandle"></div>
+  <button class="cbtn" onclick="closeM('ov-budget')">✕</button>
   <h2>Set Monthly Budget</h2>
-  <div class="form-group">
-    <label class="form-label">Budget Limit (₹)</label>
-    <input type="number" class="form-input" id="budget-amount" placeholder="35000">
-  </div>
-  <div style="font-size:13px;color:var(--text3);margin-bottom:12px">Alerts will fire at 50%, 75%, 90%, and 100%</div>
-  <button class="btn btn-primary" onclick="saveBudget()">Save Budget</button>
-  <button class="btn btn-ghost" onclick="closeModalDirect('budget-modal')" style="margin-top:8px">Cancel</button>
+  <div class="fg"><label class="flbl">Budget Limit (₹)</label><input type="number" class="fi" id="bgt-amt" placeholder="35000"></div>
+  <div style="font-size:11px;color:var(--text3);margin-bottom:10px">You'll get alerts at 50%, 75%, 90% and 100%.</div>
+  <button class="btn bp" onclick="saveBudget()">Save Budget</button>
+  <button class="btn bg" onclick="closeM('ov-budget')">Cancel</button>
+</div>
+</div>
+
+<!-- OPENING BALANCE MODAL -->
+<div class="ov" id="ov-opening" onclick="closeOv('ov-opening',event)">
+<div class="modal">
+  <div class="mhandle"></div>
+  <button class="cbtn" onclick="closeM('ov-opening')">✕</button>
+  <h2>Opening Balance</h2>
+  <div class="fg"><label class="flbl">Amount (₹)</label><input type="number" class="fi" id="opening-amt" placeholder="0"></div>
+  <div style="font-size:11px;color:var(--text3);margin-bottom:10px">Set if the wallet had an existing balance before you started tracking.</div>
+  <button class="btn bp" onclick="saveOpening()">Save</button>
+  <button class="btn bg" onclick="closeM('ov-opening')">Cancel</button>
 </div>
 </div>
 
 <div class="toast" id="toast"></div>
 
 <script>
+// ─── DB ───────────────────────────────────────────────
 let db = {
-  members: [],
-  deposits: [],
-  expenses: [],
-  wallet: { openingBalance: 0, currentBalance: 0 },
-  ledger: [],
-  budget: { monthlyLimit: 0 },
-  settings: { theme: 'dark', currency: '₹' }
+  members:[], deposits:[], expenses:[], wallet:{openingBalance:0, currentBalance:0},
+  ledger:[], availability:[], attendance:{}, budget:{monthlyLimit:0},
+  settings:{theme:'dark'}
+};
+let lf='all', expMode='ALL', expFilter='all', charts={};
+let calDate = new Date();
+
+const STAT = {
+  active:{label:'Active',c:'var(--green)',bg:'var(--green3)',d:'#22d87a'},
+  away:{label:'Away',c:'var(--amber)',bg:'rgba(245,158,11,.15)',d:'#f59e0b'},
+  guest:{label:'Guest',c:'var(--purple)',bg:'rgba(139,92,246,.15)',d:'#8b5cf6'},
+  joined_later:{label:'Joined',c:'var(--blue)',bg:'var(--blue3)',d:'#5b8df5'},
+  left:{label:'Left',c:'var(--red)',bg:'var(--red3)',d:'#ff5566'}
 };
 
-let ledgerFilter = 'all';
-let trendChartInst, pieChartInst, reportChartInst;
+function loadDB(){
+  try{
+    const s=localStorage.getItem('fwp3');
+    if(s){ db=JSON.parse(s); migrate(); }
+    else{ seedDB(); }
+  }catch(e){ seedDB(); }
+}
+function migrate(){
+  if(!db.availability) db.availability=[];
+  if(!db.attendance) db.attendance={};
+  db.members.forEach(m=>{ if(!m.status) m.status='active'; });
+}
+function seedDB(){
+  const cols=['#5b8df5','#22d87a','#f59e0b','#8b5cf6'];
+  const names=['Saurav','Avi','Arpit','Vishal'];
+  db.members=names.map((n,i)=>mkMember(n,cols[i]));
+  saveDB();
+}
+function mkMember(name,color){
+  return {id:uid(),name,phone:'',color,status:'active',joinDate:'',leaveDate:'',defaultContribution:8000,notes:'',createdAt:now()};
+}
+function saveDB(){ localStorage.setItem('fwp3',JSON.stringify(db)); }
+function uid(){ return '_'+Math.random().toString(36).substr(2,9); }
+function now(){ return new Date().toISOString(); }
+function todayStr(){ return new Date().toISOString().split('T')[0]; }
+function fmt(n){ return '₹'+Math.round(n||0).toLocaleString('en-IN'); }
+function showToast(msg,err){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='toast show'+(err?' err':'');
+  setTimeout(()=>t.className='toast',2800);
+}
+function closeOv(id,ev){ if(ev.target.id===id) closeM(id); }
+function closeM(id){ document.getElementById(id).classList.remove('open'); }
 
-function loadDB() {
-  const saved = localStorage.getItem('flatwallet_pro');
-  if (saved) {
-    try { db = JSON.parse(saved); } catch(e) {}
-  } else {
-    const colors = ['#5b8df5','#22d87a','#f59e0b','#8b5cf6'];
-    const names = ['Saurav','Avi','Arpit','Vishal'];
-    db.members = names.map((n,i) => ({ id: Date.now()+i, name: n, phone: '', color: colors[i], createdAt: new Date().toISOString() }));
-    saveDB();
-  }
+// ─── NAV ──────────────────────────────────────────────
+const screens={home:renderHome,members:renderMembers,calendar:renderCal,expenses:renderExpenses,ledger:renderLedger,reports:renderReports,settings:renderSettings};
+function nav(name,el){
+  document.querySelectorAll('.scr').forEach(s=>s.classList.remove('act'));
+  document.getElementById('scr-'+name).classList.add('act');
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('act'));
+  if(el) el.classList.add('act');
+  if(screens[name]) screens[name]();
 }
 
-function saveDB() {
-  localStorage.setItem('flatwallet_pro', JSON.stringify(db));
+// ─── DEPOSIT ──────────────────────────────────────────
+function openDepModal(){
+  const s=document.getElementById('dep-memb');
+  s.innerHTML=db.members.filter(m=>m.status!=='left').map(m=>`<option value="${m.id}">${m.name}</option>`).join('');
+  document.getElementById('dep-amt').value='';
+  document.getElementById('dep-date').value=todayStr();
+  document.getElementById('dep-ref').value='';
+  document.getElementById('dep-notes').value='';
+  document.getElementById('ov-dep').classList.add('open');
 }
-
-function fmt(n) {
-  return '₹' + Math.round(n).toLocaleString('en-IN');
-}
-
-function today() {
-  return new Date().toISOString().split('T')[0];
-}
-
-function uid() {
-  return Date.now() + Math.random().toString(36).substr(2,5);
-}
-
-function showToast(msg, isError) {
-  const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.className = 'toast show' + (isError ? ' error' : '');
-  setTimeout(() => t.className = 'toast', 2500);
-}
-
-function showScreen(name, navEl) {
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  document.getElementById('screen-'+name).classList.add('active');
-  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-  if (navEl) navEl.classList.add('active');
-  if (name === 'dashboard') renderDashboard();
-  if (name === 'members') renderMembers();
-  if (name === 'ledger') renderLedger();
-  if (name === 'reports') renderReports();
-  if (name === 'settings') renderSettings();
-}
-
-function openDepositModal() {
-  const sel = document.getElementById('dep-member');
-  sel.innerHTML = db.members.map(m => `<option value="${m.id}">${m.name}</option>`).join('');
-  document.getElementById('dep-amount').value = '';
-  document.getElementById('dep-date').value = today();
-  document.getElementById('dep-ref').value = '';
-  document.getElementById('dep-notes').value = '';
-  document.getElementById('deposit-modal').classList.add('open');
-}
-
-function openExpenseModal() {
-  document.getElementById('exp-amount').value = '';
-  document.getElementById('exp-date').value = today();
-  document.getElementById('exp-desc').value = '';
-  document.getElementById('exp-merchant').value = '';
-  document.getElementById('exp-tags').value = '';
-  document.getElementById('exp-notes').value = '';
-  document.getElementById('expense-modal').classList.add('open');
-}
-
-function openAddMemberModal() {
-  document.getElementById('member-modal-title').textContent = 'Add Member';
-  document.getElementById('member-edit-id').value = '';
-  document.getElementById('member-name').value = '';
-  document.getElementById('member-phone').value = '';
-  document.getElementById('member-color').value = '#5b8df5';
-  document.getElementById('member-modal').classList.add('open');
-}
-
-function openBudgetModal() {
-  document.getElementById('budget-amount').value = db.budget.monthlyLimit || '';
-  document.getElementById('budget-modal').classList.add('open');
-}
-
-function closeModal(id, event) {
-  if (event.target.id === id) document.getElementById(id).classList.remove('open');
-}
-function closeModalDirect(id) {
-  document.getElementById(id).classList.remove('open');
-}
-
-function saveDeposit() {
-  const memberId = document.getElementById('dep-member').value;
-  const amount = parseFloat(document.getElementById('dep-amount').value);
-  const date = document.getElementById('dep-date').value;
-  if (!memberId || !amount || amount <= 0 || !date) { showToast('Fill required fields', true); return; }
-  const dep = { id: uid(), memberId, amount, paymentMethod: document.getElementById('dep-method').value, transactionReference: document.getElementById('dep-ref').value, notes: document.getElementById('dep-notes').value, date, createdAt: new Date().toISOString() };
+function saveDeposit(){
+  const mId=document.getElementById('dep-memb').value;
+  const amt=parseFloat(document.getElementById('dep-amt').value);
+  const date=document.getElementById('dep-date').value;
+  if(!mId||!amt||amt<=0||!date){ showToast('Fill required fields',true); return; }
+  const dep={id:uid(),memberId:mId,amount:amt,paymentMethod:document.getElementById('dep-meth').value,
+    transactionReference:document.getElementById('dep-ref').value,
+    notes:document.getElementById('dep-notes').value,date,createdAt:now()};
   db.deposits.push(dep);
-  db.wallet.currentBalance += amount;
-  db.ledger.push({ id: uid(), type: 'deposit', referenceId: dep.id, amount, balanceAfter: db.wallet.currentBalance, description: 'Deposit from ' + getMemberName(memberId), date, createdAt: new Date().toISOString() });
-  saveDB();
-  closeModalDirect('deposit-modal');
-  renderDashboard();
-  showToast('Deposit saved! ' + fmt(amount));
+  db.wallet.currentBalance+=amt;
+  addLedger('deposit',dep.id,amt,`Deposit — ${mName(mId)}`,date);
+  saveDB(); closeM('ov-dep'); renderHome();
+  showToast(`Deposit saved · ${fmt(amt)}`);
 }
 
-function saveExpense() {
-  const amount = parseFloat(document.getElementById('exp-amount').value);
-  const date = document.getElementById('exp-date').value;
-  const category = document.getElementById('exp-category').value;
-  if (!amount || amount <= 0 || !date) { showToast('Fill required fields', true); return; }
-  if (amount > db.wallet.currentBalance) { showToast('Insufficient wallet balance!', true); return; }
-  const exp = { id: uid(), amount, category, description: document.getElementById('exp-desc').value, merchant: document.getElementById('exp-merchant').value, paymentMethod: document.getElementById('exp-method').value, tags: document.getElementById('exp-tags').value, notes: document.getElementById('exp-notes').value, date, createdAt: new Date().toISOString() };
-  db.expenses.push(exp);
-  db.wallet.currentBalance -= amount;
-  db.ledger.push({ id: uid(), type: 'expense', referenceId: exp.id, amount, balanceAfter: db.wallet.currentBalance, description: category + (exp.description ? ': ' + exp.description : '') + (exp.merchant ? ' @ ' + exp.merchant : ''), date, createdAt: new Date().toISOString() });
-  saveDB();
-  closeModalDirect('expense-modal');
-  renderDashboard();
-  const pct = db.budget.monthlyLimit > 0 ? (getTotalExpenses() / db.budget.monthlyLimit) * 100 : 0;
-  if (pct >= 100) showToast('⚠️ Budget limit reached!', true);
-  else if (pct >= 90) showToast('⚠️ 90% of budget used!', true);
-  else showToast('Expense saved! -' + fmt(amount), true);
+// ─── EXPENSE ──────────────────────────────────────────
+function openExpModal(){
+  document.getElementById('e-amt').value='';
+  document.getElementById('e-date').value=todayStr();
+  document.getElementById('e-desc').value='';
+  document.getElementById('e-merch').value='';
+  document.getElementById('e-tags').value='';
+  document.getElementById('e-notes').value='';
+  expMode='ALL'; updateModeTabs();
+  document.getElementById('ov-exp').classList.add('open');
+  renderParticipants();
+}
+function setMode(m){
+  expMode=m; updateModeTabs(); renderParticipants();
+}
+function updateModeTabs(){
+  ['ALL','SELECTED','CUSTOM'].forEach(k=>{
+    const map={ALL:'mt-all',SELECTED:'mt-sel',CUSTOM:'mt-cust'};
+    document.getElementById(map[k]).classList.toggle('on',k===expMode);
+  });
+  document.getElementById('custom-total-wrap').style.display=expMode==='CUSTOM'?'block':'none';
+}
+function onExpDateChange(){ renderParticipants(); }
+
+function memberStatusOnDate(mId,dateStr){
+  const m=db.members.find(x=>x.id===mId);
+  if(!m) return 'left';
+  if(m.leaveDate && dateStr>m.leaveDate) return 'left';
+  if(m.joinDate && dateStr<m.joinDate) return 'not_joined';
+  const avs=db.availability.filter(a=>a.memberId===mId && a.startDate<=dateStr && a.endDate>=dateStr);
+  if(avs.length) return avs[avs.length-1].status;
+  const att=db.attendance[mId]?.[dateStr];
+  if(att) return att;
+  return m.status;
 }
 
-function saveMember() {
-  const name = document.getElementById('member-name').value.trim();
-  if (!name) { showToast('Name required', true); return; }
-  const editId = document.getElementById('member-edit-id').value;
-  if (editId) {
-    const m = db.members.find(m => m.id == editId);
-    if (m) { m.name = name; m.phone = document.getElementById('member-phone').value; m.color = document.getElementById('member-color').value; }
+function isActiveOnDate(mId,dateStr){
+  const s=memberStatusOnDate(mId,dateStr);
+  return s==='active'||s==='present';
+}
+
+function renderParticipants(){
+  const dateStr=document.getElementById('e-date').value||todayStr();
+  const pl=document.getElementById('part-list');
+  const note=document.getElementById('pmode-note');
+  const eligible=db.members.filter(m=>m.status!=='left');
+  if(!eligible.length){ pl.innerHTML='<div style="font-size:12px;color:var(--text3);padding:8px 0">No members. Add members first.</div>'; return; }
+
+  if(expMode==='ALL'){
+    note.textContent='auto-suggested from availability';
+    pl.innerHTML=eligible.map(m=>{
+      const active=isActiveOnDate(m.id,dateStr);
+      const s=memberStatusOnDate(m.id,dateStr);
+      const bg=active?'var(--green3)':'var(--red3)';
+      const c=active?'var(--green)':'var(--red)';
+      return `<div class="prow">
+        <div class="pav" style="background:${m.color}22;color:${m.color}">${m.name[0]}</div>
+        <div class="pname">${m.name}</div>
+        <span class="pstatus" style="background:${bg};color:${c}">${active?'In':'Out'}</span>
+        <span style="font-size:9px;color:var(--text3)">(${s.replace('_',' ')})</span>
+      </div>`;
+    }).join('');
+  } else if(expMode==='SELECTED'){
+    note.textContent='tap to include/exclude';
+    pl.innerHTML=eligible.map(m=>{
+      const active=isActiveOnDate(m.id,dateStr);
+      const s=memberStatusOnDate(m.id,dateStr);
+      return `<div class="prow">
+        <div class="pav" style="background:${m.color}22;color:${m.color}">${m.name[0]}</div>
+        <div class="pname">${m.name} <span style="font-size:9px;color:var(--text3)">(${s.replace('_',' ')})</span></div>
+        <div class="pchk ${active?'on':''}" data-id="${m.id}" onclick="togglePart(this)">${active?'✓':''}</div>
+      </div>`;
+    }).join('');
   } else {
-    db.members.push({ id: uid(), name, phone: document.getElementById('member-phone').value, color: document.getElementById('member-color').value, createdAt: new Date().toISOString() });
+    note.textContent='enter each person\'s share';
+    pl.innerHTML=eligible.map(m=>`<div class="prow">
+      <div class="pav" style="background:${m.color}22;color:${m.color}">${m.name[0]}</div>
+      <div class="pname">${m.name}</div>
+      <input type="number" class="sinput" id="share-${m.id}" placeholder="0" min="0" oninput="updateCustomTotal()">
+    </div>`).join('');
+    updateCustomTotal();
   }
-  saveDB();
-  closeModalDirect('member-modal');
-  renderMembers();
-  showToast('Member saved!');
 }
 
-function saveBudget() {
-  const amt = parseFloat(document.getElementById('budget-amount').value);
-  if (!amt || amt <= 0) { showToast('Enter valid amount', true); return; }
-  db.budget.monthlyLimit = amt;
-  saveDB();
-  closeModalDirect('budget-modal');
+function togglePart(el){
+  el.classList.toggle('on');
+  el.textContent=el.classList.contains('on')?'✓':'';
+}
+
+function updateCustomTotal(){
+  const amt=parseFloat(document.getElementById('e-amt').value)||0;
+  const total=db.members.filter(m=>m.status!=='left').reduce((s,m)=>{
+    return s+(parseFloat(document.getElementById('share-'+m.id)?.value)||0);
+  },0);
+  document.getElementById('custom-total').textContent=fmt(total);
+  const diff=Math.abs(total-amt);
+  document.getElementById('custom-match').textContent=amt>0?(total===amt?' ✓ Matches total':` (${total>amt?'over':'under'} by ${fmt(diff)})`):'';
+}
+
+function getParticipants(dateStr){
+  const eligible=db.members.filter(m=>m.status!=='left');
+  if(expMode==='ALL'){
+    return eligible.map(m=>({memberId:m.id,included:isActiveOnDate(m.id,dateStr),shareAmount:0,percentage:0}));
+  } else if(expMode==='SELECTED'){
+    return eligible.map(m=>{
+      const chk=document.querySelector(`.pchk[data-id="${m.id}"]`);
+      return {memberId:m.id,included:chk?chk.classList.contains('on'):false,shareAmount:0,percentage:0};
+    });
+  } else {
+    const total=eligible.reduce((s,m)=>(s+(parseFloat(document.getElementById('share-'+m.id)?.value)||0)),0);
+    return eligible.map(m=>{
+      const a=parseFloat(document.getElementById('share-'+m.id)?.value)||0;
+      return {memberId:m.id,included:a>0,shareAmount:a,percentage:total>0?Math.round(a/total*100):0};
+    });
+  }
+}
+
+function saveExpense(){
+  const amt=parseFloat(document.getElementById('e-amt').value);
+  const date=document.getElementById('e-date').value;
+  const cat=document.getElementById('e-cat').value;
+  if(!amt||amt<=0||!date){ showToast('Fill required fields',true); return; }
+  if(amt>db.wallet.currentBalance){ showToast('Insufficient wallet balance!',true); return; }
+  const parts=getParticipants(date);
+  const included=parts.filter(p=>p.included);
+  if(expMode==='SELECTED'&&!included.length){ showToast('Select at least one participant',true); return; }
+  const exp={id:uid(),amount:amt,category:cat,
+    description:document.getElementById('e-desc').value,
+    merchant:document.getElementById('e-merch').value,
+    paymentMethod:document.getElementById('e-meth').value,
+    tags:document.getElementById('e-tags').value,
+    notes:document.getElementById('e-notes').value,
+    participationMode:expMode,participants:parts,date,createdAt:now()};
+  db.expenses.push(exp);
+  db.wallet.currentBalance-=amt;
+  const desc=cat+(exp.description?` · ${exp.description}`:'')+( exp.merchant?` @ ${exp.merchant}`:'');
+  addLedger('expense',exp.id,amt,desc,date);
+  saveDB(); closeM('ov-exp');
+  const me=monthExpenses();
+  const pct=db.budget.monthlyLimit>0?(me/db.budget.monthlyLimit)*100:0;
+  if(pct>=100) showToast('Budget 100% reached!',true);
+  else if(pct>=90) showToast('Warning: 90% budget used!',true);
+  else showToast(`Expense saved · -${fmt(amt)}`,true);
+  if(document.getElementById('scr-expenses').classList.contains('act')) renderExpenses();
+  else renderHome();
+}
+
+// ─── MEMBERS ──────────────────────────────────────────
+function openAddMemberModal(){
+  document.getElementById('mm-title').textContent='Add Member';
+  document.getElementById('mm-id').value='';
+  ['mm-name','mm-phone','mm-join','mm-leave','mm-notes'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('mm-status').value='active';
+  document.getElementById('mm-color').value='#5b8df5';
+  document.getElementById('mm-contrib').value='8000';
+  document.getElementById('ov-member').classList.add('open');
+}
+function editMember(id){
+  const m=db.members.find(x=>x.id===id); if(!m) return;
+  document.getElementById('mm-title').textContent='Edit Member';
+  document.getElementById('mm-id').value=id;
+  document.getElementById('mm-name').value=m.name;
+  document.getElementById('mm-phone').value=m.phone||'';
+  document.getElementById('mm-status').value=m.status||'active';
+  document.getElementById('mm-color').value=m.color||'#5b8df5';
+  document.getElementById('mm-join').value=m.joinDate||'';
+  document.getElementById('mm-leave').value=m.leaveDate||'';
+  document.getElementById('mm-contrib').value=m.defaultContribution||'';
+  document.getElementById('mm-notes').value=m.notes||'';
+  document.getElementById('ov-member').classList.add('open');
+}
+function saveMember(){
+  const name=document.getElementById('mm-name').value.trim();
+  if(!name){ showToast('Name required',true); return; }
+  const editId=document.getElementById('mm-id').value;
+  const data={name,phone:document.getElementById('mm-phone').value,
+    status:document.getElementById('mm-status').value,
+    color:document.getElementById('mm-color').value,
+    joinDate:document.getElementById('mm-join').value,
+    leaveDate:document.getElementById('mm-leave').value,
+    defaultContribution:parseFloat(document.getElementById('mm-contrib').value)||0,
+    notes:document.getElementById('mm-notes').value};
+  if(editId){ Object.assign(db.members.find(m=>m.id===editId), data); }
+  else { db.members.push({id:uid(),...data,createdAt:now()}); }
+  saveDB(); closeM('ov-member'); renderMembers();
+  showToast('Member saved');
+}
+function deleteMember(id){
+  if(!confirm('Delete member? Their deposit history remains.')) return;
+  db.members=db.members.filter(m=>m.id!==id);
+  saveDB(); renderMembers(); showToast('Member deleted');
+}
+function quickStatus(id,status){
+  const m=db.members.find(x=>x.id===id); if(!m) return;
+  m.status=status; saveDB(); renderMembers();
+  showToast(`${m.name} → ${status}`);
+}
+
+// ─── AVAILABILITY ─────────────────────────────────────
+function openAvailModal(){
+  const s=document.getElementById('av-memb');
+  s.innerHTML=db.members.filter(m=>m.status!=='left').map(m=>`<option value="${m.id}">${m.name}</option>`).join('');
+  document.getElementById('av-start').value=todayStr();
+  document.getElementById('av-end').value=todayStr();
+  document.getElementById('av-reason').value='';
+  document.getElementById('ov-avail').classList.add('open');
+}
+function saveAvail(){
+  const mId=document.getElementById('av-memb').value;
+  const start=document.getElementById('av-start').value;
+  const end=document.getElementById('av-end').value;
+  if(!mId||!start||!end){ showToast('Fill all fields',true); return; }
+  if(end<start){ showToast('End must be after start',true); return; }
+  db.availability.push({id:uid(),memberId:mId,status:document.getElementById('av-status').value,
+    startDate:start,endDate:end,notes:document.getElementById('av-reason').value,createdAt:now()});
+  saveDB(); closeM('ov-avail'); renderMembers();
+  showToast('Availability period saved');
+}
+function deleteAvail(id){
+  db.availability=db.availability.filter(a=>a.id!==id);
+  saveDB(); renderMembers(); showToast('Period deleted');
+}
+
+// ─── BUDGET ───────────────────────────────────────────
+function openBudgetModal(){
+  document.getElementById('bgt-amt').value=db.budget.monthlyLimit||'';
+  document.getElementById('ov-budget').classList.add('open');
+}
+function saveBudget(){
+  const a=parseFloat(document.getElementById('bgt-amt').value);
+  if(!a||a<=0){ showToast('Enter valid amount',true); return; }
+  db.budget.monthlyLimit=a; saveDB(); closeM('ov-budget');
+  if(document.getElementById('scr-settings').classList.contains('act')) renderSettings();
+  showToast('Budget saved · '+fmt(a));
+}
+
+// ─── OPENING BALANCE ──────────────────────────────────
+function openOpeningModal(){
+  document.getElementById('opening-amt').value=db.wallet.openingBalance||'';
+  document.getElementById('ov-opening').classList.add('open');
+}
+function saveOpening(){
+  const a=parseFloat(document.getElementById('opening-amt').value)||0;
+  const diff=a-db.wallet.openingBalance;
+  db.wallet.openingBalance=a;
+  db.wallet.currentBalance+=diff;
+  saveDB(); closeM('ov-opening');
+  document.getElementById('opening-display').textContent=fmt(a);
   renderSettings();
-  showToast('Budget set to ' + fmt(amt));
+  showToast('Opening balance set to '+fmt(a));
 }
 
-function editMember(id) {
-  const m = db.members.find(m => m.id == id);
-  if (!m) return;
-  document.getElementById('member-modal-title').textContent = 'Edit Member';
-  document.getElementById('member-edit-id').value = id;
-  document.getElementById('member-name').value = m.name;
-  document.getElementById('member-phone').value = m.phone || '';
-  document.getElementById('member-color').value = m.color || '#5b8df5';
-  document.getElementById('member-modal').classList.add('open');
+// ─── LEDGER HELPER ────────────────────────────────────
+function addLedger(type,refId,amount,desc,date){
+  db.ledger.push({id:uid(),type,referenceId:refId,amount,balanceAfter:db.wallet.currentBalance,description:desc,date,createdAt:now()});
+}
+function recalcLedger(){
+  let bal=db.wallet.openingBalance;
+  const sorted=[...db.ledger].sort((a,b)=>new Date(a.createdAt)-new Date(b.createdAt));
+  sorted.forEach(l=>{ bal+=l.type==='deposit'?l.amount:-l.amount; l.balanceAfter=bal; });
+  db.wallet.currentBalance=bal; db.ledger=sorted;
 }
 
-function deleteMember(id) {
-  if (!confirm('Delete this member? Their deposits remain in the ledger.')) return;
-  db.members = db.members.filter(m => m.id != id);
+// ─── HELPERS ──────────────────────────────────────────
+function mName(id){ const m=db.members.find(x=>x.id===id); return m?m.name:'Unknown'; }
+function mColor(id){ const m=db.members.find(x=>x.id===id); return m?m.color:'#888'; }
+function totalDeposits(){ return db.deposits.reduce((s,d)=>s+d.amount,0); }
+function monthExpenses(){
+  const n=new Date();
+  return db.expenses.filter(e=>{const d=new Date(e.date);return d.getMonth()===n.getMonth()&&d.getFullYear()===n.getFullYear();}).reduce((s,e)=>s+e.amount,0);
+}
+function allExpenses(){ return db.expenses.reduce((s,e)=>s+e.amount,0); }
+
+// ─── RENDER HOME ──────────────────────────────────────
+function renderHome(){
+  const n=new Date();
+  const td=todayStr();
+  const mexp=db.expenses.filter(e=>{const d=new Date(e.date);return d.getMonth()===n.getMonth()&&d.getFullYear()===n.getFullYear();});
+  const todayE=db.expenses.filter(e=>e.date===td);
+  document.getElementById('d-bal').textContent=fmt(db.wallet.currentBalance);
+  document.getElementById('d-dep').textContent=fmt(totalDeposits());
+  document.getElementById('d-exp').textContent=fmt(allExpenses());
+  document.getElementById('d-open').textContent=fmt(db.wallet.openingBalance);
+  document.getElementById('d-today').textContent=fmt(todayE.reduce((s,e)=>s+e.amount,0));
+  document.getElementById('month-lbl').textContent=n.toLocaleString('en-IN',{month:'short',year:'numeric'});
+  const hi=db.expenses.length?Math.max(...db.expenses.map(e=>e.amount)):0;
+  const hiE=db.expenses.find(e=>e.amount===hi);
+  document.getElementById('s-hi').textContent=fmt(hi);
+  document.getElementById('s-hi-c').textContent=hiE?hiE.category:'—';
+  const dp=Math.max(1,n.getDate());
+  const me=mexp.reduce((s,e)=>s+e.amount,0);
+  document.getElementById('s-avg').textContent=fmt(me/dp);
+  const bpct=db.budget.monthlyLimit>0?Math.min(100,(me/db.budget.monthlyLimit)*100):0;
+  document.getElementById('s-bp').textContent=Math.round(bpct)+'%';
+  document.getElementById('s-bl').textContent=db.budget.monthlyLimit>0?'of '+fmt(db.budget.monthlyLimit):'no budget set';
+  const ac=db.members.filter(m=>m.status==='active').length;
+  const aw=db.members.filter(m=>m.status==='away').length;
+  document.getElementById('s-ma').textContent=ac;
+  document.getElementById('s-maw').textContent=aw+' away';
+  const txns=[...db.ledger].sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt)).slice(0,8);
+  const rt=document.getElementById('recent-txns');
+  if(!txns.length){ rt.innerHTML='<div class="empty"><div class="empty-ico">💳</div><p>No transactions yet.<br>Add a deposit to get started!</p></div>'; }
+  else rt.innerHTML=txns.map(t=>{ const d=t.type==='deposit'; return`<div class="txn"><div class="ticon ${d?'dep':'exp'}">${d?'↑':'↓'}</div><div class="tinfo"><div class="tname">${t.description}</div><div class="tsub">${t.date} · bal: ${fmt(t.balanceAfter)}</div></div><div class="tamt ${d?'pos':'neg'}">${d?'+':'-'}${fmt(t.amount)}</div></div>`; }).join('');
+  renderTrend(); renderPie();
+}
+
+function renderTrend(){
+  const ctx=document.getElementById('trendChart'); if(!ctx) return;
+  const n=new Date(); const labels=[]; const data=[];
+  for(let i=5;i>=0;i--){ const d=new Date(n.getFullYear(),n.getMonth()-i,1); labels.push(d.toLocaleString('en-IN',{month:'short'})); data.push(db.expenses.filter(e=>{const ed=new Date(e.date);return ed.getMonth()===d.getMonth()&&ed.getFullYear()===d.getFullYear();}).reduce((s,e)=>s+e.amount,0)); }
+  if(charts.trend) charts.trend.destroy();
+  const dk=!document.body.classList.contains('light');
+  charts.trend=new Chart(ctx,{type:'bar',data:{labels,datasets:[{data,backgroundColor:dk?'rgba(91,141,245,.5)':'rgba(37,99,235,.4)',borderColor:dk?'#5b8df5':'#2563eb',borderWidth:1,borderRadius:5}]},options:{plugins:{legend:{display:false}},scales:{x:{ticks:{color:dk?'#6060a0':'#6b7280',font:{size:9}},grid:{display:false}},y:{ticks:{color:dk?'#6060a0':'#6b7280',font:{size:9},callback:v=>'₹'+Math.round(v/1000)+'k'},grid:{color:dk?'rgba(255,255,255,.04)':'rgba(0,0,0,.04)'}}}}});
+}
+
+function renderPie(){
+  const ctx=document.getElementById('pieChart'); if(!ctx) return;
+  const n=new Date(); const cats={};
+  db.expenses.filter(e=>{const d=new Date(e.date);return d.getMonth()===n.getMonth()&&d.getFullYear()===n.getFullYear();}).forEach(e=>cats[e.category]=(cats[e.category]||0)+e.amount);
+  const entries=Object.entries(cats).sort((a,b)=>b[1]-a[1]).slice(0,7);
+  if(!entries.length){ if(charts.pie) charts.pie.destroy(); return; }
+  if(charts.pie) charts.pie.destroy();
+  const dk=!document.body.classList.contains('light');
+  charts.pie=new Chart(ctx,{type:'doughnut',data:{labels:entries.map(e=>e[0]),datasets:[{data:entries.map(e=>e[1]),backgroundColor:['#5b8df5','#22d87a','#f59e0b','#8b5cf6','#ff5566','#14b8a6','#ec4899'],borderWidth:0,hoverOffset:4}]},options:{plugins:{legend:{position:'bottom',labels:{color:dk?'#a0a0c0':'#4a4a6a',font:{size:9},boxWidth:10,padding:8}},tooltip:{callbacks:{label:c=>' '+c.label+': ₹'+c.raw.toLocaleString('en-IN')}}}}});
+}
+
+// ─── RENDER MEMBERS ───────────────────────────────────
+function renderMembers(){
+  const td=totalDeposits();
+  const ml=document.getElementById('members-list');
+  if(!db.members.length){ ml.innerHTML='<div class="empty"><div class="empty-ico">👥</div><p>No members yet.</p></div>'; }
+  else ml.innerHTML='<div class="mlist">'+db.members.map(m=>{
+    const deps=db.deposits.filter(d=>d.memberId===m.id);
+    const tot=deps.reduce((s,d)=>s+d.amount,0);
+    const last=deps.sort((a,b)=>new Date(b.date)-new Date(a.date))[0];
+    const pct=td>0?((tot/td)*100).toFixed(1):0;
+    const sm=STAT[m.status]||STAT.active;
+    const curStatus=memberStatusOnDate(m.id,todayStr());
+    const curSM=STAT[curStatus]||STAT.active;
+    return`<div class="mcard">
+      <div class="mav" style="background:${m.color}22;color:${m.color}">${m.name[0]}
+        <div class="sdot" style="background:${curSM.d}"></div>
+      </div>
+      <div class="minfo">
+        <div class="mname">${m.name}<span class="mbadge" style="background:${sm.bg};color:${sm.c}">${sm.label}</span></div>
+        <div class="mdep">${fmt(tot)} deposited${m.defaultContribution?` · default ${fmt(m.defaultContribution)}/mo`:''}</div>
+        <div class="mpct">${pct}% of all deposits · last: ${last?last.date:'never'}</div>
+        ${m.notes?`<div style="font-size:10px;color:var(--text3);margin-top:2px">${m.notes}</div>`:''}
+        <div class="mact">
+          ${m.status!=='active'?`<button class="ibtn" onclick="quickStatus('${m.id}','active')" title="Mark Active">✅ Active</button>`:''}
+          ${m.status!=='away'?`<button class="ibtn" onclick="quickStatus('${m.id}','away')" title="Mark Away">🌙 Away</button>`:''}
+          <button class="ibtn" onclick="editMember('${m.id}')">✏️ Edit</button>
+          <button class="ibtn" onclick="deleteMember('${m.id}')">🗑️</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('')+'</div>';
+
+  const al=document.getElementById('avail-list');
+  if(!db.availability.length){ al.innerHTML='<div style="font-size:11px;color:var(--text3);padding:8px 0">No availability periods. Tap "+ Away" to add one.</div>'; return; }
+  const sc={away:'var(--red)',vacation:'var(--blue)',temporary_leave:'var(--amber)',present:'var(--green)'};
+  al.innerHTML=db.availability.sort((a,b)=>b.startDate.localeCompare(a.startDate)).map(a=>`<div class="avitem">
+    <div style="width:7px;height:7px;border-radius:50%;background:${sc[a.status]||'var(--text3)'};flex-shrink:0"></div>
+    <div class="avinfo">
+      <div class="avname">${mName(a.memberId)} · <span style="color:${sc[a.status]||'var(--text3)'}">${a.status.replace(/_/g,' ')}</span></div>
+      <div class="avdates">${a.startDate} → ${a.endDate}${a.notes?' · '+a.notes:''}</div>
+    </div>
+    <button class="ibtn" onclick="deleteAvail('${a.id}')">✕</button>
+  </div>`).join('');
+}
+
+// ─── RENDER CALENDAR ──────────────────────────────────
+function renderCal(){
+  const sel=document.getElementById('cal-member');
+  if(!sel.options.length||!db.members.find(m=>m.id===sel.value)){
+    sel.innerHTML=db.members.map(m=>`<option value="${m.id}">${m.name}</option>`).join('');
+  }
+  const mId=sel.value||db.members[0]?.id;
+  const y=calDate.getFullYear(), mo=calDate.getMonth();
+  document.getElementById('cal-month').textContent=calDate.toLocaleString('en-IN',{month:'long',year:'numeric'});
+  const days=['Su','Mo','Tu','We','Th','Fr','Sa'];
+  document.getElementById('cal-dnames').innerHTML=days.map(d=>`<div class="cal-dname">${d}</div>`).join('');
+  const first=new Date(y,mo,1).getDay(), daysInMonth=new Date(y,mo+1,0).getDate();
+  const td=todayStr(); let html='';
+  for(let i=0;i<first;i++) html+='<div class="cal-cell empty"></div>';
+  for(let d=1;d<=daysInMonth;d++){
+    const ds=`${y}-${String(mo+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const avail=db.availability.find(a=>a.memberId===mId&&a.startDate<=ds&&a.endDate>=ds);
+    const att=db.attendance[mId]?.[ds];
+    let cls='cal-cell';
+    if(ds===td) cls+=' td';
+    if(avail){ if(avail.status==='vacation') cls+=' cvac'; else if(avail.status==='present') cls+=' cpresent'; else cls+=' caway'; }
+    else if(att==='present') cls+=' cpresent';
+    else if(att==='away') cls+=' caway';
+    else if(att==='vacation') cls+=' cvac';
+    html+=`<div class="${cls}" onclick="toggleAtt('${mId}','${ds}',this)">${d}</div>`;
+  }
+  document.getElementById('cal-grid').innerHTML=html;
+}
+function toggleAtt(mId,ds,el){
+  if(!db.attendance[mId]) db.attendance[mId]={};
+  const cur=db.attendance[mId][ds];
+  const cycle={undefined:'present',present:'away',away:'vacation',vacation:undefined};
+  const next=cycle[cur];
+  if(next) db.attendance[mId][ds]=next; else delete db.attendance[mId][ds];
   saveDB();
-  renderMembers();
-  showToast('Member deleted');
+  const td=todayStr();
+  el.className='cal-cell'+(ds===td?' td':'')+(next==='present'?' cpresent':next==='away'?' caway':next==='vacation'?' cvac':'');
 }
+function calPrev(){ calDate=new Date(calDate.getFullYear(),calDate.getMonth()-1,1); renderCal(); }
+function calNext(){ calDate=new Date(calDate.getFullYear(),calDate.getMonth()+1,1); renderCal(); }
 
-function deleteExpense(id) {
-  const exp = db.expenses.find(e => e.id == id);
-  if (!exp) return;
-  if (!confirm('Delete this expense of ' + fmt(exp.amount) + '?')) return;
-  db.expenses = db.expenses.filter(e => e.id != id);
-  db.wallet.currentBalance += exp.amount;
-  db.ledger = db.ledger.filter(l => l.referenceId != id);
-  recalcBalances();
-  saveDB();
-  renderDashboard();
-  renderLedger();
+// ─── RENDER EXPENSES ──────────────────────────────────
+let expFilterCat='all';
+function setExpFilter(f,el){
+  expFilterCat=f;
+  document.querySelectorAll('#exp-filter-chips .chip').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on'); renderExpenses();
+}
+function renderExpenses(){
+  const srch=(document.getElementById('exp-search')?.value||'').toLowerCase();
+  let items=[...db.expenses].sort((a,b)=>new Date(b.date)-new Date(a.date));
+  if(expFilterCat!=='all') items=items.filter(e=>e.category===expFilterCat);
+  if(srch) items=items.filter(e=>(e.description+e.merchant+e.category+e.notes).toLowerCase().includes(srch)||(e.amount+'').includes(srch));
+  const el=document.getElementById('exp-list');
+  if(!items.length){ el.innerHTML='<div class="empty"><div class="empty-ico">🛒</div><p>No expenses found.</p></div>'; return; }
+  el.innerHTML=items.map(e=>{
+    const parts=e.participants?e.participants.filter(p=>p.included).map(p=>mName(p.memberId)):[];
+    return`<div class="exp-item">
+      <div style="width:36px;height:36px;border-radius:10px;background:var(--red3);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">🛒</div>
+      <div class="exp-info">
+        <div class="exp-cat">${e.category}${e.merchant?` · ${e.merchant}`:''}</div>
+        <div class="exp-desc">${e.description||e.category}</div>
+        <div class="exp-meta">${e.date}${parts.length?` · ${parts.join(', ')}`:''} · ${e.participationMode||'ALL'}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+        <div class="exp-amt">${fmt(e.amount)}</div>
+        <button class="exp-del" onclick="deleteExp('${e.id}')">🗑️</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function deleteExp(id){
+  const e=db.expenses.find(x=>x.id===id); if(!e) return;
+  if(!confirm(`Delete ${e.category} expense of ${fmt(e.amount)}?`)) return;
+  db.expenses=db.expenses.filter(x=>x.id!==id);
+  db.ledger=db.ledger.filter(l=>l.referenceId!==id);
+  db.wallet.currentBalance+=e.amount;
+  recalcLedger(); saveDB(); renderExpenses();
   showToast('Expense deleted');
 }
 
-function deleteDeposit(id) {
-  const dep = db.deposits.find(d => d.id == id);
-  if (!dep) return;
-  if (!confirm('Delete this deposit of ' + fmt(dep.amount) + '?')) return;
-  db.deposits = db.deposits.filter(d => d.id != id);
-  db.wallet.currentBalance -= dep.amount;
-  db.ledger = db.ledger.filter(l => l.referenceId != id);
-  recalcBalances();
-  saveDB();
-  renderDashboard();
-  renderLedger();
-  showToast('Deposit deleted');
+// ─── RENDER LEDGER ────────────────────────────────────
+function setLF(f,el){
+  lf=f;
+  document.querySelectorAll('#led-chips .chip').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on'); renderLedger();
 }
-
-function recalcBalances() {
-  let bal = db.wallet.openingBalance;
-  const sorted = [...db.ledger].sort((a,b) => new Date(a.createdAt) - new Date(b.createdAt));
-  sorted.forEach(l => {
-    if (l.type === 'deposit') bal += l.amount;
-    else bal -= l.amount;
-    l.balanceAfter = bal;
-  });
-  db.wallet.currentBalance = bal;
-  db.ledger = sorted;
-}
-
-function getMemberName(id) {
-  const m = db.members.find(m => m.id == id);
-  return m ? m.name : 'Unknown';
-}
-
-function getTotalDeposits() {
-  return db.deposits.reduce((s,d) => s+d.amount, 0);
-}
-
-function getTotalExpenses() {
-  const now = new Date();
-  return db.expenses.filter(e => {
-    const d = new Date(e.date);
-    return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
-  }).reduce((s,e) => s+e.amount, 0);
-}
-
-function getAllTimeExpenses() {
-  return db.expenses.reduce((s,e) => s+e.amount, 0);
-}
-
-function renderDashboard() {
-  const now = new Date();
-  const todayStr = today();
-  const thisMonthExpenses = db.expenses.filter(e => {
-    const d = new Date(e.date);
-    return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
-  });
-  const todayExpenses = db.expenses.filter(e => e.date === todayStr);
-  const totalDep = getTotalDeposits();
-  const totalExp = getAllTimeExpenses();
-  const todaySpend = todayExpenses.reduce((s,e) => s+e.amount, 0);
-  const monthExp = thisMonthExpenses.reduce((s,e) => s+e.amount, 0);
-
-  document.getElementById('dash-balance').textContent = fmt(db.wallet.currentBalance);
-  document.getElementById('dash-deposits').textContent = fmt(totalDep);
-  document.getElementById('dash-expenses').textContent = fmt(totalExp);
-  document.getElementById('dash-opening').textContent = fmt(db.wallet.openingBalance);
-  document.getElementById('dash-today').textContent = fmt(todaySpend);
-  document.getElementById('month-label').textContent = now.toLocaleString('en-IN', {month:'short',year:'numeric'});
-
-  const highest = db.expenses.length ? Math.max(...db.expenses.map(e => e.amount)) : 0;
-  const highestExp = db.expenses.find(e => e.amount === highest);
-  document.getElementById('stat-highest').textContent = fmt(highest);
-  document.getElementById('stat-highest-cat').textContent = highestExp ? highestExp.category : '—';
-
-  const daysInMonth = new Date(now.getFullYear(), now.getMonth()+1, 0).getDate();
-  const daysPassed = Math.max(1, now.getDate());
-  document.getElementById('stat-daily-avg').textContent = fmt(monthExp / daysPassed);
-
-  const cats = {};
-  thisMonthExpenses.forEach(e => cats[e.category] = (cats[e.category]||0)+e.amount);
-  const topCat = Object.entries(cats).sort((a,b) => b[1]-a[1])[0];
-  document.getElementById('stat-top-cat').textContent = topCat ? topCat[0] : '—';
-  document.getElementById('stat-top-cat-amt').textContent = topCat ? fmt(topCat[1]) : '₹0';
-
-  const budgetPct = db.budget.monthlyLimit > 0 ? Math.min(100, (monthExp / db.budget.monthlyLimit) * 100) : 0;
-  document.getElementById('stat-budget-pct').textContent = Math.round(budgetPct) + '%';
-  document.getElementById('stat-budget-sub').textContent = 'of ' + fmt(db.budget.monthlyLimit || 0) + ' limit';
-
-  const allTxns = [...db.ledger].sort((a,b) => new Date(b.createdAt)-new Date(a.createdAt)).slice(0,10);
-  const rl = document.getElementById('recent-txns');
-  if (!allTxns.length) { rl.innerHTML = '<div class="empty"><div class="empty-icon">💳</div><p>No transactions yet. Add a deposit or expense to get started!</p></div>'; }
-  else {
-    rl.innerHTML = allTxns.map(t => {
-      const isD = t.type === 'deposit';
-      return `<div class="txn-item">
-        <div class="txn-icon ${isD?'dep':'exp'}">${isD?'↑':'↓'}</div>
-        <div class="txn-info">
-          <div class="txn-name">${t.description}</div>
-          <div class="txn-sub">${t.date} • Bal: ${fmt(t.balanceAfter)}</div>
-        </div>
-        <div class="txn-amount ${isD?'pos':'neg'}">${isD?'+':'-'}${fmt(t.amount)}</div>
-      </div>`;
-    }).join('');
-  }
-
-  renderTrendChart();
-  renderPieChart();
-}
-
-function renderTrendChart() {
-  const ctx = document.getElementById('trendChart');
-  if (!ctx) return;
-  const now = new Date();
-  const labels = [];
-  const data = [];
-  for (let i=5; i>=0; i--) {
-    const d = new Date(now.getFullYear(), now.getMonth()-i, 1);
-    labels.push(d.toLocaleString('en-IN',{month:'short'}));
-    const total = db.expenses.filter(e => {
-      const ed = new Date(e.date);
-      return ed.getMonth()===d.getMonth() && ed.getFullYear()===d.getFullYear();
-    }).reduce((s,e) => s+e.amount, 0);
-    data.push(total);
-  }
-  if (trendChartInst) trendChartInst.destroy();
-  const isDark = !document.body.classList.contains('light');
-  trendChartInst = new Chart(ctx, { type:'bar', data:{ labels, datasets:[{ data, backgroundColor: isDark?'rgba(91,141,245,0.6)':'rgba(37,99,235,0.5)', borderColor: isDark?'#5b8df5':'#2563eb', borderWidth:1, borderRadius:6 }]}, options:{ plugins:{legend:{display:false}}, scales:{ x:{ ticks:{color:isDark?'#6060a0':'#6b7280',font:{size:11}}, grid:{display:false}}, y:{ ticks:{color:isDark?'#6060a0':'#6b7280',font:{size:11}, callback:v=>'₹'+Math.round(v/1000)+'k'}, grid:{color:isDark?'rgba(255,255,255,0.05)':'rgba(0,0,0,0.05)'}}}}});
-}
-
-function renderPieChart() {
-  const ctx = document.getElementById('pieChart');
-  if (!ctx) return;
-  const now = new Date();
-  const cats = {};
-  db.expenses.filter(e => { const d=new Date(e.date); return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear(); }).forEach(e => cats[e.category]=(cats[e.category]||0)+e.amount);
-  const entries = Object.entries(cats).sort((a,b)=>b[1]-a[1]).slice(0,6);
-  if (!entries.length) { if(pieChartInst) pieChartInst.destroy(); return; }
-  const colors = ['#5b8df5','#22d87a','#f59e0b','#8b5cf6','#ff5566','#14b8a6'];
-  if (pieChartInst) pieChartInst.destroy();
-  const isDark = !document.body.classList.contains('light');
-  pieChartInst = new Chart(ctx, { type:'doughnut', data:{ labels:entries.map(e=>e[0]), datasets:[{ data:entries.map(e=>e[1]), backgroundColor:colors, borderWidth:0, hoverOffset:6 }]}, options:{ plugins:{ legend:{ position:'bottom', labels:{color:isDark?'#a0a0c0':'#4a4a6a',font:{size:11},boxWidth:12,padding:12}}, tooltip:{ callbacks:{ label:c=>' '+c.label+': ₹'+c.raw.toLocaleString('en-IN') }}}}}); 
-}
-
-function renderMembers() {
-  const totalDep = getTotalDeposits();
-  const ml = document.getElementById('members-list');
-  if (!db.members.length) { ml.innerHTML = '<div class="empty"><div class="empty-icon">👥</div><p>No members yet. Add your flat members!</p></div>'; return; }
-  ml.innerHTML = db.members.map(m => {
-    const deps = db.deposits.filter(d => d.memberId == m.id);
-    const total = deps.reduce((s,d) => s+d.amount, 0);
-    const lastDep = deps.sort((a,b) => new Date(b.date)-new Date(a.date))[0];
-    const pct = totalDep > 0 ? ((total/totalDep)*100).toFixed(1) : 0;
-    return `<div class="member-card">
-      <div class="member-avatar" style="background:${m.color}22;color:${m.color}">${m.name.charAt(0).toUpperCase()}</div>
-      <div class="member-info">
-        <div class="member-name">${m.name}</div>
-        <div class="member-dep">Total: ${fmt(total)}</div>
-        <div class="member-pct">${pct}% of all deposits • Last: ${lastDep ? lastDep.date : 'Never'}</div>
-      </div>
-      <div class="member-actions">
-        <button class="icon-btn" onclick="editMember('${m.id}')">✏️</button>
-        <button class="icon-btn" onclick="deleteMember('${m.id}')">🗑️</button>
-      </div>
+function renderLedger(){
+  const srch=(document.getElementById('led-search')?.value||'').toLowerCase();
+  let items=[...db.ledger].sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+  if(lf!=='all') items=items.filter(l=>l.type===lf);
+  if(srch) items=items.filter(l=>l.description.toLowerCase().includes(srch)||(l.amount+'').includes(srch));
+  const ll=document.getElementById('led-list');
+  if(!items.length){ ll.innerHTML='<div class="empty"><div class="empty-ico">📋</div><p>No transactions.</p></div>'; return; }
+  ll.innerHTML=items.map(l=>{ const d=l.type==='deposit'; const ts=new Date(l.createdAt).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+    return`<div class="li">
+      <div style="width:28px;height:28px;border-radius:50%;background:${d?'var(--green3)':'var(--red3)'};display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0">${d?'↑':'↓'}</div>
+      <div class="ll"><div class="ldesc">${l.description}</div><div class="ldate">${l.date} · ${ts}</div></div>
+      <div class="lr"><div class="lamt" style="color:${d?'var(--green)':'var(--red)'}">${d?'+':'-'}${fmt(l.amount)}</div><div class="lbal">bal: ${fmt(l.balanceAfter)}</div></div>
     </div>`;
   }).join('');
 }
 
-function setLedgerFilter(f, el) {
-  ledgerFilter = f;
-  document.querySelectorAll('#ledger-filters .filter-chip').forEach(c => c.classList.remove('active'));
-  el.classList.add('active');
-  renderLedger();
-}
+// ─── RENDER REPORTS ───────────────────────────────────
+function renderReports(){
+  const n=new Date();
+  const mexp=db.expenses.filter(e=>{const d=new Date(e.date);return d.getMonth()===n.getMonth()&&d.getFullYear()===n.getFullYear();});
+  const mdep=db.deposits.filter(d=>{const dt=new Date(d.date);return dt.getMonth()===n.getMonth()&&dt.getFullYear()===n.getFullYear();});
+  const te=mexp.reduce((s,e)=>s+e.amount,0);
+  const td2=mdep.reduce((s,d)=>s+d.amount,0);
+  const big=mexp.length?Math.max(...mexp.map(e=>e.amount)):0;
+  const dw=new Set(mexp.map(e=>e.date)).size;
+  document.getElementById('r-open').textContent=fmt(db.wallet.openingBalance);
+  document.getElementById('r-dep').textContent=fmt(td2);
+  document.getElementById('r-exp').textContent=fmt(te);
+  document.getElementById('r-close').textContent=fmt(db.wallet.currentBalance);
+  document.getElementById('r-avg').textContent=fmt(dw>0?te/dw:0);
+  document.getElementById('r-big').textContent=fmt(big);
 
-function renderLedger() {
-  const search = (document.getElementById('ledger-search')?.value || '').toLowerCase();
-  let items = [...db.ledger].sort((a,b) => new Date(b.createdAt)-new Date(a.createdAt));
-  if (ledgerFilter !== 'all') items = items.filter(l => l.type === ledgerFilter);
-  if (search) items = items.filter(l => l.description.toLowerCase().includes(search) || (l.amount+'').includes(search));
-  const ll = document.getElementById('ledger-list');
-  if (!items.length) { ll.innerHTML = '<div class="empty"><div class="empty-icon">📋</div><p>No transactions found</p></div>'; return; }
-  ll.innerHTML = items.map(l => {
-    const isD = l.type === 'deposit';
-    const d = new Date(l.createdAt);
-    const timeStr = d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
-    return `<div class="ledger-item" style="cursor:pointer" onclick="showLedgerDetail('${l.id}')">
-      <div style="width:32px;height:32px;border-radius:50%;background:${isD?'var(--green3)':'var(--red3)'};display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0">${isD?'↑':'↓'}</div>
-      <div class="l-left">
-        <div class="l-desc">${l.description}</div>
-        <div class="l-date">${l.date} • ${timeStr}</div>
-      </div>
-      <div class="l-right">
-        <div class="l-amount" style="color:${isD?'var(--green)':'var(--red)'}">${isD?'+':'-'}${fmt(l.amount)}</div>
-        <div class="l-bal">Bal: ${fmt(l.balanceAfter)}</div>
-      </div>
-    </div>`;
-  }).join('');
-}
+  const sc={active:'var(--green)',away:'var(--amber)',guest:'var(--purple)',joined_later:'var(--blue)',left:'var(--red)'};
+  const sg={active:'var(--green3)',away:'rgba(245,158,11,.15)',guest:'rgba(139,92,246,.15)',joined_later:'var(--blue3)',left:'var(--red3)'};
+  document.getElementById('r-mstatus').innerHTML=`<div class="rsec">`+db.members.map(m=>{
+    const cs=memberStatusOnDate(m.id,todayStr()); const sm=STAT[cs]||STAT.active;
+    return`<div class="rrow"><span class="rlbl" style="display:flex;align-items:center;gap:6px"><span class="pav" style="width:22px;height:22px;border-radius:50%;background:${m.color}22;color:${m.color};display:inline-flex;align-items:center;justify-content:center;font-size:10px">${m.name[0]}</span>${m.name}</span><span class="rval" style="background:${sm.bg};color:${sm.c};padding:2px 8px;border-radius:8px;font-size:10px">${sm.label}</span></div>`;
+  }).join('')+'</div>';
 
-function showLedgerDetail(id) {
-  const l = db.ledger.find(l => l.id == id);
-  if (!l) return;
-  alert(`${l.type.toUpperCase()}\n${l.description}\nAmount: ${l.type==='deposit'?'+':'-'}${fmt(l.amount)}\nDate: ${l.date}\nBalance after: ${fmt(l.balanceAfter)}`);
-}
+  const ps={};
+  mexp.forEach(e=>(e.participants||[]).filter(p=>p.included).forEach(p=>ps[p.memberId]=(ps[p.memberId]||0)+1));
+  document.getElementById('r-partici').innerHTML=`<div class="rsec">`+db.members.map(m=>`<div class="rrow"><span class="rlbl">${m.name}</span><span class="rval">${ps[m.id]||0} expense${(ps[m.id]||0)!==1?'s':''}</span></div>`).join('')+'</div>';
 
-function renderReports() {
-  const now = new Date();
-  const thisMonth = db.expenses.filter(e => { const d=new Date(e.date); return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear(); });
-  const thisMonthDep = db.deposits.filter(d => { const dt=new Date(d.date); return dt.getMonth()===now.getMonth()&&dt.getFullYear()===now.getFullYear(); });
-  const totalExp = thisMonth.reduce((s,e)=>s+e.amount,0);
-  const totalDep = thisMonthDep.reduce((s,d)=>s+d.amount,0);
-  const opening = db.wallet.openingBalance + (getTotalDeposits()-totalDep) - (getAllTimeExpenses()-totalExp);
-  const closing = opening + totalDep - totalExp;
-  const daysWithExp = new Set(thisMonth.map(e=>e.date)).size;
-  const biggest = thisMonth.length ? Math.max(...thisMonth.map(e=>e.amount)) : 0;
+  const cats={};
+  mexp.forEach(e=>cats[e.category]=(cats[e.category]||0)+e.amount);
+  document.getElementById('r-cats').innerHTML=Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([cat,amt])=>{
+    const pct=te>0?(amt/te*100).toFixed(1):0;
+    return`<div class="rsec" style="padding:10px 13px;margin-bottom:6px"><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:12px">${cat}</span><span style="font-size:12px;font-weight:700">${fmt(amt)} <span style="font-size:9px;color:var(--text3)">${pct}%</span></span></div><div style="background:var(--bg3);border-radius:100px;height:4px"><div style="background:var(--blue);border-radius:100px;height:100%;width:${pct}%"></div></div></div>`;
+  }).join('')||'<div class="empty" style="padding:14px"><p>No expenses this month</p></div>';
 
-  document.getElementById('r-opening').textContent = fmt(opening);
-  document.getElementById('r-deposits').textContent = fmt(totalDep);
-  document.getElementById('r-expenses').textContent = fmt(totalExp);
-  document.getElementById('r-closing').textContent = fmt(closing);
-  document.getElementById('r-daily').textContent = fmt(daysWithExp > 0 ? totalExp/daysWithExp : 0);
-  document.getElementById('r-biggest').textContent = fmt(biggest);
-
-  const cats = {};
-  thisMonth.forEach(e => cats[e.category]=(cats[e.category]||0)+e.amount);
-  const catEl = document.getElementById('report-cats');
-  catEl.innerHTML = Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([cat,amt]) => {
-    const pct = totalExp > 0 ? (amt/totalExp*100).toFixed(1) : 0;
-    return `<div class="report-section" style="padding:12px 16px;margin-bottom:8px">
-      <div style="display:flex;justify-content:space-between;margin-bottom:6px">
-        <span style="font-size:14px;color:var(--text)">${cat}</span>
-        <span style="font-size:14px;font-weight:700;color:var(--text)">${fmt(amt)} <span style="font-size:12px;color:var(--text3)">${pct}%</span></span>
-      </div>
-      <div style="background:var(--bg3);border-radius:100px;height:6px"><div style="background:var(--blue);border-radius:100px;height:100%;width:${pct}%"></div></div>
-    </div>`;
-  }).join('') || '<div class="empty" style="padding:20px"><p>No expenses this month</p></div>';
-
-  const memberEl = document.getElementById('report-members');
-  const totalAllDep = getTotalDeposits();
-  memberEl.innerHTML = db.members.map(m => {
-    const total = db.deposits.filter(d=>d.memberId==m.id).reduce((s,d)=>s+d.amount,0);
-    const pct = totalAllDep > 0 ? (total/totalAllDep*100).toFixed(1) : 0;
-    return `<div class="report-section" style="padding:12px 16px;margin-bottom:8px">
-      <div style="display:flex;justify-content:space-between;margin-bottom:6px">
-        <span style="font-size:14px;color:var(--text);font-weight:600">${m.name}</span>
-        <span style="font-size:14px;font-weight:700;color:var(--green)">${fmt(total)} <span style="font-size:12px;color:var(--text3)">${pct}%</span></span>
-      </div>
-      <div style="background:var(--bg3);border-radius:100px;height:6px"><div style="background:${m.color};border-radius:100px;height:100%;width:${pct}%"></div></div>
-    </div>`;
+  const allDep=totalDeposits();
+  document.getElementById('r-membs').innerHTML=db.members.map(m=>{
+    const t=db.deposits.filter(d=>d.memberId===m.id).reduce((s,d)=>s+d.amount,0);
+    const pct=allDep>0?(t/allDep*100).toFixed(1):0;
+    return`<div class="rsec" style="padding:10px 13px;margin-bottom:6px"><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:12px;font-weight:600">${m.name}</span><span style="font-size:12px;font-weight:700;color:var(--green)">${fmt(t)} <span style="font-size:9px;color:var(--text3)">${pct}%</span></span></div><div style="background:var(--bg3);border-radius:100px;height:4px"><div style="background:${m.color};border-radius:100px;height:100%;width:${pct}%"></div></div></div>`;
   }).join('');
 
-  const rCtx = document.getElementById('reportChart');
-  const labels=[];const data=[];
-  for(let i=5;i>=0;i--){
-    const d=new Date(now.getFullYear(),now.getMonth()-i,1);
-    labels.push(d.toLocaleString('en-IN',{month:'short'}));
-    data.push(db.expenses.filter(e=>{const ed=new Date(e.date);return ed.getMonth()===d.getMonth()&&ed.getFullYear()===d.getFullYear();}).reduce((s,e)=>s+e.amount,0));
-  }
-  if(reportChartInst) reportChartInst.destroy();
-  const isDark = !document.body.classList.contains('light');
-  reportChartInst = new Chart(rCtx,{type:'line',data:{labels,datasets:[{data,borderColor:'#5b8df5',backgroundColor:'rgba(91,141,245,0.1)',fill:true,tension:.4,pointBackgroundColor:'#5b8df5',pointRadius:4}]},options:{plugins:{legend:{display:false}},scales:{x:{ticks:{color:isDark?'#6060a0':'#6b7280',font:{size:11}},grid:{display:false}},y:{ticks:{color:isDark?'#6060a0':'#6b7280',font:{size:11},callback:v=>'₹'+Math.round(v/1000)+'k'},grid:{color:isDark?'rgba(255,255,255,0.05)':'rgba(0,0,0,0.05)'}}}}}); 
+  const rCtx=document.getElementById('rep-chart'); const rl=[]; const rd=[];
+  for(let i=5;i>=0;i--){ const d=new Date(n.getFullYear(),n.getMonth()-i,1); rl.push(d.toLocaleString('en-IN',{month:'short'})); rd.push(db.expenses.filter(e=>{const ed=new Date(e.date);return ed.getMonth()===d.getMonth()&&ed.getFullYear()===d.getFullYear();}).reduce((s,e)=>s+e.amount,0)); }
+  if(charts.rep) charts.rep.destroy();
+  const dk=!document.body.classList.contains('light');
+  charts.rep=new Chart(rCtx,{type:'line',data:{labels:rl,datasets:[{data:rd,borderColor:'#5b8df5',backgroundColor:'rgba(91,141,245,.07)',fill:true,tension:.4,pointBackgroundColor:'#5b8df5',pointRadius:4}]},options:{plugins:{legend:{display:false}},scales:{x:{ticks:{color:dk?'#6060a0':'#6b7280',font:{size:9}},grid:{display:false}},y:{ticks:{color:dk?'#6060a0':'#6b7280',font:{size:9},callback:v=>'₹'+Math.round(v/1000)+'k'},grid:{color:dk?'rgba(255,255,255,.04)':'rgba(0,0,0,.04)'}}}}}); 
 }
 
-function renderSettings() {
-  const budget = db.budget.monthlyLimit;
-  document.getElementById('budget-display').textContent = budget > 0 ? fmt(budget) + ' / month' : 'Not set';
-  const monthExp = getTotalExpenses();
-  document.getElementById('s-spent').textContent = fmt(monthExp);
-  const pct = budget > 0 ? Math.min(100, (monthExp/budget)*100) : 0;
-  document.getElementById('s-pct').textContent = Math.round(pct) + '%';
-  document.getElementById('s-remaining-budget').textContent = budget > 0 ? fmt(Math.max(0,budget-monthExp)) + ' remaining' : 'No budget set';
-  const bar = document.getElementById('s-budget-bar');
-  bar.style.width = pct + '%';
-  bar.className = 'budget-bar' + (pct >= 90 ? ' danger' : pct >= 75 ? ' warn' : '');
+// ─── RENDER SETTINGS ──────────────────────────────────
+function renderSettings(){
+  const bl=db.budget.monthlyLimit;
+  document.getElementById('bgt-display').textContent=bl>0?fmt(bl)+' / month':'Not set';
+  document.getElementById('opening-display').textContent=fmt(db.wallet.openingBalance);
+  const me=monthExpenses();
+  document.getElementById('s-spent').textContent=fmt(me);
+  const pct=bl>0?Math.min(100,(me/bl)*100):0;
+  document.getElementById('s-pct').textContent=Math.round(pct)+'%';
+  document.getElementById('s-rem').textContent=bl>0?fmt(Math.max(0,bl-me))+' remaining':'Set a budget';
+  const bar=document.getElementById('s-bbar');
+  bar.style.width=pct+'%';
+  bar.className='bbar'+(pct>=90?' danger':pct>=75?' warn':'');
 }
 
-function toggleTheme() {
-  const isLight = document.body.classList.toggle('light');
-  document.querySelector('.theme-btn').textContent = isLight ? '🌞 Light' : '🌙 Dark';
-  db.settings.theme = isLight ? 'light' : 'dark';
-  saveDB();
-  if (trendChartInst) renderTrendChart();
-  if (pieChartInst) renderPieChart();
+// ─── THEME ────────────────────────────────────────────
+function toggleTheme(){
+  const light=document.body.classList.toggle('light');
+  document.getElementById('theme-btn').textContent=light?'🌞 Light':'🌙 Dark';
+  db.settings.theme=light?'light':'dark'; saveDB();
+  Object.values(charts).forEach(c=>{if(c) c.destroy();}); charts={};
+  renderHome();
 }
 
-function backupData() {
-  const data = JSON.stringify(db, null, 2);
-  const blob = new Blob([data], {type:'application/json'});
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'flatwallet_backup_' + today() + '.json';
-  a.click();
+// ─── BACKUP/RESTORE/EXPORT ────────────────────────────
+function backupData(){
+  const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url; a.download='flatwallet_'+todayStr()+'.json'; a.click();
   showToast('Backup downloaded!');
 }
-
-function restoreData(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = e => {
-    try {
-      const data = JSON.parse(e.target.result);
-      if (data.members && data.deposits && data.expenses) {
-        db = data;
-        saveDB();
-        renderDashboard();
-        showToast('Data restored successfully!');
-      } else showToast('Invalid backup file', true);
-    } catch { showToast('Could not read file', true); }
+function restoreData(ev){
+  const f=ev.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=e=>{
+    try{
+      const d=JSON.parse(e.target.result);
+      if(d.members&&d.deposits&&d.expenses){ db=d; migrate(); saveDB(); renderHome(); showToast('Data restored!'); }
+      else showToast('Invalid backup file',true);
+    }catch{ showToast('Could not read file',true); }
   };
-  reader.readAsText(file);
+  r.readAsText(f);
 }
-
-function exportCSV() {
-  const rows = [['Date','Type','Description','Amount','Balance After','Category','Merchant']];
-  [...db.ledger].sort((a,b)=>new Date(a.date)-new Date(b.date)).forEach(l => {
-    const exp = l.type==='expense' ? db.expenses.find(e=>e.id==l.referenceId) : null;
-    rows.push([l.date, l.type, '"'+l.description+'"', (l.type==='deposit'?'+':'-')+l.amount, l.balanceAfter, exp?exp.category:'', exp?exp.merchant||'':'']);
+function exportCSV(){
+  const rows=[['Date','Type','Category','Description','Merchant','Amount','Balance After','Participants','Mode','Payment','Notes']];
+  [...db.ledger].sort((a,b)=>new Date(a.date)-new Date(b.date)).forEach(l=>{
+    const e=l.type==='expense'?db.expenses.find(x=>x.id===l.referenceId):null;
+    const p=e&&e.participants?e.participants.filter(x=>x.included).map(x=>mName(x.memberId)).join(';'):'';
+    rows.push([l.date,l.type,e?e.category:'','"'+(l.description||'')+'"',e?e.merchant||'':'',(l.type==='deposit'?'+':'-')+l.amount,l.balanceAfter,p,e?e.participationMode||'':'',e?e.paymentMethod||'':'',e?e.notes||'':'']);
   });
-  const csv = rows.map(r=>r.join(',')).join('\n');
-  const blob = new Blob([csv],{type:'text/csv'});
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href=url; a.download='flatwallet_'+today()+'.csv'; a.click();
+  const blob=new Blob([rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url; a.download='flatwallet_'+todayStr()+'.csv'; a.click();
   showToast('CSV exported!');
 }
-
-function resetDB() {
-  if (!confirm('Delete ALL data permanently? This cannot be undone.')) return;
-  if (!confirm('Are you absolutely sure? All deposits, expenses and members will be deleted.')) return;
-  localStorage.removeItem('flatwallet_pro');
-  db = { members:[], deposits:[], expenses:[], wallet:{openingBalance:0,currentBalance:0}, ledger:[], budget:{monthlyLimit:0}, settings:{theme:'dark',currency:'₹'} };
-  saveDB();
-  renderDashboard();
-  renderSettings();
-  showToast('All data deleted');
+function resetDB(){
+  if(!confirm('Delete ALL data? Cannot be undone.')) return;
+  if(!confirm('This will wipe everything. Are you sure?')) return;
+  localStorage.removeItem('fwp3');
+  db={members:[],deposits:[],expenses:[],wallet:{openingBalance:0,currentBalance:0},ledger:[],availability:[],attendance:{},budget:{monthlyLimit:0},settings:{theme:'dark'}};
+  saveDB(); renderHome(); renderSettings(); showToast('All data reset');
 }
 
+// ─── INIT ─────────────────────────────────────────────
 loadDB();
-if (db.settings && db.settings.theme === 'light') {
+if(db.settings&&db.settings.theme==='light'){
   document.body.classList.add('light');
-  document.querySelector('.theme-btn').textContent = '🌞 Light';
+  document.getElementById('theme-btn').textContent='🌞 Light';
 }
-renderDashboard();
+renderHome();
 </script>
-</body>
 </html>
